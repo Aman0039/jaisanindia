@@ -18,6 +18,7 @@ export function StepWhat({ draft, patch, errors, shades }: StepProps & { shades:
     <div className="grid gap-12">
       <fieldset role="radiogroup" aria-invalid={Boolean(errors.product)} aria-describedby={errors.product ? errorId : undefined}>
         <legend className="mb-3 text-[0.9375rem] font-medium">Product</legend>
+        {errors.product && <div className="-mt-2 mb-4"><FieldError id={errorId}>{errors.product}</FieldError></div>}
         <div className="grid gap-2 sm:grid-cols-2">
           {productOptions.map(({ value, label, tone }, i) => (
             <label key={value} className={cn("relative flex h-16 cursor-pointer items-center gap-4 overflow-hidden rounded-lg border border-input bg-card pr-4 transition-colors duration-200 hover:border-foreground has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-ring", !tone && "pl-5 sm:col-span-2", errors.product && "border-destructive")}>
@@ -27,7 +28,6 @@ export function StepWhat({ draft, patch, errors, shades }: StepProps & { shades:
             </label>
           ))}
         </div>
-        <FieldError id={errorId}>{errors.product}</FieldError>
       </fieldset>
 
       <ShadeEditor codes={shades} error={errors.shades} />

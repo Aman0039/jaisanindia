@@ -1,3 +1,4 @@
+import * as G from "./group.js";
 import * as I from "./industry.js";
 import * as M from "./machines.js";
 import * as P from "./pellets.js";
@@ -21,4 +22,10 @@ export const scenes = {
   "industry-appliances": M.appliances,
   "process-strands": L.processStrands,
   "lab-plaques": L.labPlaques,
+  "group-petals": G.groupPetals,
+  "saffron-pour": G.saffronPour,
+  "powder-spectrum": W.powderSpectrum,
+  "group-three": G.groupThree,
+  "pellet-macro": G.pelletMacro,
+  "powder-crimson": W.powderCrimson,
 };

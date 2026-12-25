@@ -10,12 +10,12 @@ export type PelletScene = {
   setRunning: (running: boolean) => void;
   dispose: () => void;
 };
-type SceneOptions = { host: HTMLElement; hex: string; still: boolean; onReady: () => void; onLost: () => void; onTooSlow: () => void };
+type SceneOptions = { host: HTMLElement; hex: string; still: boolean; /** Something the bed should stay under. It is not measured while hidden. */ under?: Element | null; onReady: () => void; onLost: () => void; onTooSlow: () => void };
 
 const RADIUS = 0.3;
 
 /** Throws when WebGL is not available; the caller keeps the poster in that case. */
-export async function createPelletScene({ host, hex, still, onReady, onLost, onTooSlow }: SceneOptions): Promise<PelletScene> {
+export async function createPelletScene({ host, hex, still, under, onReady, onLost, onTooSlow }: SceneOptions): Promise<PelletScene> {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
   const canvas = renderer.domElement;
   canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%";
@@ -75,6 +75,15 @@ export async function createPelletScene({ host, hex, still, onReady, onLost, onT
     box.updateProjectionMatrix();
   }
 
+  /** How far down, in pixels, the picture has to move for the crest to clear the element above it. A short window never loses more than a quarter of the bed. */
+  function drop(h: number) {
+    const box = under?.getBoundingClientRect();
+    if (!box?.height || !bed) return 0;
+    // The crest is measured at the middle of a pellet, so there is room for the other half and a little air.
+    const limit = box.bottom - host.getBoundingClientRect().top + h * 0.045;
+    return Math.round(Math.min(h * 0.25, Math.max(0, limit - ((1 - bed.crest(camera)) / 2) * h)));
+  }
+
   function fit() {
     const w = host.clientWidth, h = host.clientHeight;
     if (!w || !h) return;
@@ -83,10 +92,11 @@ export async function createPelletScene({ host, hex, still, onReady, onLost, onT
     camera.aspect = w / h;
     camera.position.set(0, 9.2, 23.5);
     camera.lookAt(0, small ? 4.6 : 3.85, 0);
-    camera.updateProjectionMatrix();
+    camera.clearViewOffset();
     camera.updateMatrixWorld();
     const wanted = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 25 * camera.aspect;
     if (!bed || Math.abs(wanted / halfWidth - 1) > 0.12) build(camera.aspect);
+    camera.setViewOffset(w, h, 0, -drop(h), w, h);
     renderer.shadowMap.needsUpdate = true;
     draw(0);
   }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { address, companies, leadCompany, type Company } from "@/content/companies";
 import { isLive, site } from "@/content/site";
 
 type PageSeo = { title: string; description: string; path: string; keywords?: string[]; index?: boolean; sharedCard?: boolean };
@@ -16,14 +17,18 @@ export function pageMeta({ title, description, path, keywords, index = true, sha
 
 export const abs = (path: string) => `${site.url}${path}`;
 
-export const organizationLd = () => ({
-  "@context": "https://schema.org", "@type": "Organization", "@id": abs("/#organization"),
-  name: site.name, alternateName: site.devanagari, url: site.url, description: site.description, foundingDate: String(site.founded),
-  email: site.contact.salesEmail, telephone: site.contact.phone,
-  address: { "@type": "PostalAddress", streetAddress: site.contact.address.street, addressLocality: site.contact.address.city, addressRegion: site.contact.address.region, postalCode: site.contact.address.postalCode, addressCountry: site.contact.address.country },
-});
+const postalAddress = { "@type": "PostalAddress", streetAddress: address.street, addressLocality: address.city, addressRegion: address.region, postalCode: address.postalCode, addressCountry: address.country };
 
-export const websiteLd = () => ({ "@context": "https://schema.org", "@type": "WebSite", name: site.name, url: site.url, publisher: { "@id": abs("/#organization") } });
+/** One entry per company. The site does not claim that one company owns another. */
+export const companyLd = (c: Company) => ({
+  "@type": "Organization", "@id": abs(`/#${c.id}`),
+  name: c.name, url: c.id === leadCompany.id ? site.url : abs(c.path), logo: abs(`/logos/${c.id}.png`), description: c.intro,
+  email: c.email, telephone: c.phone, address: postalAddress,
+  contactPoint: { "@type": "ContactPoint", contactType: "sales", telephone: c.phone, email: c.email, areaServed: "IN" },
+});
+export const organizationsLd = () => ({ "@context": "https://schema.org", "@graph": companies.map(companyLd) });
+
+export const websiteLd = () => ({ "@context": "https://schema.org", "@type": "WebSite", name: site.name, url: site.url, publisher: { "@id": abs(`/#${leadCompany.id}`) } });
 
 export const breadcrumbLd = (items: { name: string; path: string }[]) => ({
   "@context": "https://schema.org", "@type": "BreadcrumbList",

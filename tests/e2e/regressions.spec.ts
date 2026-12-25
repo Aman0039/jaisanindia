@@ -36,7 +36,7 @@ test("a long unbroken message with an emoji on the cut fits the page and still s
   await form.getByRole("checkbox", { name: /Use these details/ }).click();
   await page.waitForTimeout(3200);
   await form.getByRole("button", { name: "Send message" }).click();
-  await expect(page.getByRole("heading", { name: "Nothing was sent. This is a demo form." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Nothing has been sent yet." })).toBeVisible();
   expect(await wide()).toBeLessThanOrEqual(0);
   await page.getByRole("button", { name: "Edit the details" }).click();
   await expect(page.getByRole("heading", { name: "Send a message" })).toBeFocused();
@@ -64,7 +64,7 @@ test("closing a shade returns focus to where it was opened", async ({ page }) =>
 });
 
 test("closing the brochure contents returns focus to its button", async ({ page }) => {
-  await page.goto("/brochure");
+  await page.goto("/brochure/jaisan-india");
   const button = page.getByRole("button", { name: "Contents", exact: true });
   await button.press("Enter");
   await expect(page.getByRole("dialog", { name: "Contents" })).toBeVisible();
@@ -73,8 +73,8 @@ test("closing the brochure contents returns focus to its button", async ({ page 
 });
 
 test("contents jumps to the right page, near or far", async ({ page }) => {
-  await page.goto("/brochure");
-  for (const [title, id] of [["Quality", "quality"], ["Pigments", "pigments"]]) {
+  await page.goto("/brochure/jaisan-india");
+  for (const [title, id] of [["Every grade", "grades"], ["Pigments", "pigments"]]) {
     await page.getByRole("button", { name: "Contents", exact: true }).click();
     await page.getByRole("dialog", { name: "Contents" }).getByRole("button", { name: new RegExp(`^${title}`) }).click();
     await expect(page).toHaveURL(new RegExp(`#${id}$`));
@@ -85,7 +85,7 @@ test("contents jumps to the right page, near or far", async ({ page }) => {
 test("turning a tablet keeps the brochure's place", async ({ page, isMobile }) => {
   test.skip(isMobile, "Sets its own screen sizes");
   await page.setViewportSize({ width: 1180, height: 820 });
-  await page.goto("/brochure#pigments");
+  await page.goto("/brochure/jaisan-india#pigments");
   const status = page.getByRole("status").filter({ hasText: "of 28" });
   await expect(status).toContainText("Pigments");
   await page.waitForTimeout(600);

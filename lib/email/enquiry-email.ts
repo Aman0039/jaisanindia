@@ -1,3 +1,4 @@
+import { getCompany } from "@/content/companies";
 import { subjectFor, summarise, summaryText } from "@/lib/enquiry/summary";
 import type { Enquiry } from "@/lib/enquiry/schema";
 
@@ -7,7 +8,7 @@ export const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (c) => en
 const cell = "padding:10px 16px 10px 0;border-top:1px solid #dcd7cc;vertical-align:top;font-size:15px;line-height:1.5";
 
 export function enquiryEmail(e: Enquiry) {
-  const title = e.kind === "sample" ? "New sample request" : "New website enquiry";
+  const title = `${e.kind === "sample" ? "New sample request" : "New website enquiry"} for ${getCompany(e.sendTo).name}`;
   const rows = summarise(e)
     .map((r) => `<tr><th scope="row" align="left" style="${cell};width:140px;font-weight:400;color:#6b645b">${escapeHtml(r.label)}</th><td style="${cell};color:#141210">${escapeHtml(r.value).replace(/\n/g, "<br>")}</td></tr>`)
     .join("");

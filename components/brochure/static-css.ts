@@ -20,16 +20,12 @@ export const noScriptCss = `@media (min-width:960px) and (min-height:560px){${st
 /** A4 landscape openings, one per sheet. */
 export const printCss = `
 @page { size: 297mm 210mm; margin: 0 }
-body > :not(main) { display: none !important }
+body > :not(main):not(#brand-defs) { display: none !important }
 html { print-color-adjust: exact; -webkit-print-color-adjust: exact }
 .bk { display: block; height: auto; min-height: 0; padding: 0; overflow: visible }
 .bk-print { display: grid; grid-template-columns: 1fr 1fr; width: 297mm; height: 210mm; overflow: hidden; break-after: page; break-inside: avoid }
 .bk-print:last-child { break-after: auto }
 .bk-print-word { position: absolute; inset: 21mm -10mm auto; text-align: center; white-space: nowrap; font-size: 101mm; line-height: 1.2 }
-/* Built without a public address: buttons that would lead nowhere are left out. */
-[data-offline] a[data-slot="button"] { display: none }
-[data-offline] .link-draw:not([href]) { background: none }
-[data-offline] .bk-page .link-draw:not([href]) { padding: 0 }
 html, body, main { height: auto; overflow: visible }
 .bk .bk-page { position: relative; left: auto; top: auto; display: block; width: auto; height: 210mm; min-height: 0; visibility: visible }
 .bk .bk-page::after { content: none }

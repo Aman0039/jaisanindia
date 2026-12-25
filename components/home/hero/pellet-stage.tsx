@@ -36,7 +36,7 @@ export function PelletStage({ children }: { children: React.ReactNode }) {
         const { createPelletScene } = await import("./scene");
         if (cancelled) return;
         const created = await createPelletScene({
-          host: el, hex: hex.current, still,
+          host: el, hex: hex.current, still, under: box.parentElement?.querySelector("[data-above-bed]"),
           onReady: () => setReady(true),
           onTooSlow: () => { scene.current?.dispose(); scene.current = null; setReady(false); },
           onLost: () => { setReady(false); if (run < MAX_RESTARTS) window.setTimeout(() => { if (!cancelled) setRun(run + 1); }, 1200); },
@@ -87,7 +87,7 @@ export function PelletStage({ children }: { children: React.ReactNode }) {
     <div ref={root} aria-hidden="true" data-ready={ready} className="pointer-events-none absolute inset-0 z-10">
       <div className={cn("absolute inset-0 isolate transition-opacity duration-500", ready && "opacity-0 delay-300")}>
         {children}
-        {shade.code !== defaultShade.code && <div className="absolute inset-0 bg-pigment [mask-image:url(/hero-poster-mobile.webp)] mask-cover mask-bottom mix-blend-color md:[mask-image:url(/hero-poster.webp)]" />}
+        {shade.code !== defaultShade.code && <div className="absolute inset-0 bg-pigment [mask-image:url(/hero-poster-mobile.webp)] mask-cover mask-bottom mix-blend-color md:[mask-image:url(/hero-poster.webp)] landscape:[mask-image:url(/hero-poster.webp)]" />}
       </div>
       <div ref={host} className={cn("absolute inset-0 transition-opacity duration-500", ready ? "opacity-100" : "opacity-0")} />
     </div>

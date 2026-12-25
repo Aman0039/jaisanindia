@@ -1,9 +1,8 @@
-// Writes public/swarajya-brochure.pdf from /brochure/print on a running site.
-// Usage: node scripts/build-brochure-pdf.mjs
+// Writes public/brochures/<company>.pdf from /brochure/<company>/print on a running site.
+// Usage: node scripts/build-brochure-pdf.mjs [company...]   (default: all three)
 //   BASE_URL  site to print from (default http://localhost:3000)
-//   SITE_URL  origin used for links inside the PDF (default: the page's canonical address).
-//             While that is still localhost, links to pages are left out, because they would not work for a reader.
-import { access, rename, rm, stat } from "node:fs/promises";
+//   SITE_URL  origin used for links inside the PDF (default https://swarajindustries.vercel.app)
+import { access, mkdir, rename, rm, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
@@ -11,11 +10,19 @@ import sharp from "sharp";
 
 const base = (process.env.BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "public");
-const out = path.join(publicDir, "swarajya-brochure.pdf");
-const draft = `${out}.tmp`;
+const site = (process.env.SITE_URL ?? "https://swarajindustries.vercel.app").replace(/\/$/, "");
+const slugs = process.argv.length > 2 ? process.argv.slice(2) : ["jaisan-india", "swarajya-industries", "parashar-colour-chem"];
+await mkdir(path.join(publicDir, "brochures"), { recursive: true });
 
 const browser = await chromium.launch();
 try {
+  for (const slug of slugs) await print(slug);
+} finally {
+  await browser.close();
+}
+
+async function print(slug) {
+  const out = path.join(publicDir, "brochures", `${slug}.pdf`), draft = `${out}.tmp`, address = `${base}/brochure/${slug}/print`;
   const page = await browser.newPage({ viewport: { width: 1200, height: 900 }, reducedMotion: "reduce" });
   page.setDefaultTimeout(110_000);
 
@@ -37,8 +44,8 @@ try {
     }
   });
 
-  const response = await page.goto(`${base}/brochure/print`, { waitUntil: "load" });
-  if (!response?.ok() || (await page.locator(".bk-print").count()) < 3) throw new Error(`${base}/brochure/print is not the brochure (status ${response?.status()}). Is this site running there? The PDF was left as it was.`);
+  const response = await page.goto(address, { waitUntil: "load" });
+  if (!response?.ok() || (await page.locator(".bk-print").count()) < 3) throw new Error(`${address} is not a brochure (status ${response?.status()}). Is this site running there? The PDF was left as it was.`);
   await page.emulateMedia({ media: "print" });
   await page.evaluate(async () => {
     document.querySelectorAll("img").forEach((img) => { img.loading = "eager"; });
@@ -47,23 +54,20 @@ try {
   });
 
   // Links must lead to the public site, never to the machine that printed the file.
-  const offline = await page.evaluate((origin) => {
-    const site = origin ?? new URL(document.querySelector('link[rel="canonical"]')?.href ?? location.href).origin;
-    const local = /\/\/(localhost|127\.)/.test(site);
-    document.documentElement.toggleAttribute("data-offline", local);
-    document.querySelectorAll('a[href^="/"]').forEach((a) => (local ? a.removeAttribute("href") : a.setAttribute("href", site + a.getAttribute("href"))));
-    return local;
-  }, process.env.SITE_URL?.replace(/\/$/, "") ?? null);
+  await page.evaluate((origin) => {
+    document.querySelectorAll('a[href^="/"]').forEach((a) => a.setAttribute("href", origin + a.getAttribute("href")));
+  }, site);
 
   if (missing.length) throw new Error(`Missing pictures: ${[...new Set(missing)].join(", ")}. The PDF was left as it was.`);
 
-  // Written next to the real file first, so a failed run never leaves a broken brochure behind.
-  await page.pdf({ path: draft, width: "297mm", height: "210mm", printBackground: true, preferCSSPageSize: true, tagged: true, outline: true });
-  await rename(draft, out);
-  const { size } = await stat(out);
-  console.log(`${path.relative(process.cwd(), out)}: ${(size / 1024 / 1024).toFixed(2)} MB`);
-  if (offline) console.warn("No public address yet, so links to web pages were left out. Set SITE_URL and run this again before launch.");
-} finally {
-  await browser.close();
-  await rm(draft, { force: true });
+  try {
+    // Written next to the real file first, so a failed run never leaves a broken brochure behind.
+    await page.pdf({ path: draft, width: "297mm", height: "210mm", printBackground: true, preferCSSPageSize: true, tagged: true, outline: true });
+    await rename(draft, out);
+    const { size } = await stat(out);
+    console.log(`${path.relative(process.cwd(), out)}: ${(size / 1024 / 1024).toFixed(2)} MB`);
+  } finally {
+    await rm(draft, { force: true });
+    await page.close();
+  }
 }

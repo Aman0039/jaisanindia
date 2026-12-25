@@ -6,6 +6,9 @@ export const pageButton = "h-auto px-6 py-3 text-sm max-[960px]:min-h-[2.75rem]"
 
 export const PAGE_IMAGE_SIZES = "(min-width: 960px) 50vw, 100vw";
 
+/** Every page is told its printed number, so an edition can put it anywhere. */
+export type PageProps = { folio: number };
+
 /** One page of the brochure. `folio` prints the page number in the outer corner. */
 export function Sheet({ folio, className, children }: { folio?: number; className?: string; children: React.ReactNode }) {
   return (

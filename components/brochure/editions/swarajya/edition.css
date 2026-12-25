@@ -1,0 +1,60 @@
+[data-edition="swarajya"] {
+  --ed-cover: #ff9a1f;
+  --ed-on-cover: #141210;
+  --bk-board-tone: #e07f0a;
+  --ed-paper: #fcf7ee;
+  --ed-sand: #f5ead8;
+  /* Saffron dark enough to read as text on paper. */
+  --ed-deep: #a33f00;
+  /* The white the big letters are printed in on saffron. */
+  --ed-letter: #fffaf0;
+}
+
+/* The whole book is printed on a warmer paper than the site. */
+[data-edition="swarajya"] .bk-page {
+  --paper: var(--ed-paper);
+  --paper-deep: var(--ed-sand);
+  --background: var(--ed-paper);
+  --soft: #4d4235;
+  --faint: #6b5c4a;
+  --line: rgb(92 52 8 / 0.24);
+}
+[data-edition="swarajya"] .on-ink { --soft: #d3c8b8; --faint: #ada190; --line: rgb(245 243 238 / 0.24); }
+
+[data-edition="swarajya"] .sw-saffron {
+  --background: var(--ed-cover);
+  --foreground: var(--ed-on-cover);
+  --soft: var(--ed-on-cover);
+  --faint: #33230c;
+  --line: rgb(20 18 16 / 0.34);
+  --ring: var(--ed-on-cover);
+}
+
+/* The Devanagari name. 1em is wide enough for one syllable, so the page edges do the cropping. */
+.sw-word { font-family: var(--font-deva); line-height: 1; white-space: nowrap; user-select: none; }
+/* Carries the headline of the letters on to the page edge. It has the thickness and height of the line in the typeface. */
+.sw-bar { position: absolute; top: 0.1305em; height: 0.0757em; background: currentColor; }
+
+.sw-reveal { transition: transform 0.7s var(--ease-out-soft), translate 0.7s var(--ease-out-soft), opacity 0.5s var(--ease-out-soft); }
+
+/* A slider with a pellet for a handle. */
+.sw-range { appearance: none; display: block; width: 100%; height: max(1.75rem, calc(var(--spacing) * 9)); margin: 0; background: linear-gradient(var(--foreground), var(--foreground)) center / 100% 2px no-repeat; cursor: grab; touch-action: pan-y; }
+.sw-range:active { cursor: grabbing; }
+.sw-range::-webkit-slider-thumb { appearance: none; width: max(1.75rem, calc(var(--spacing) * 9)); height: max(1.75rem, calc(var(--spacing) * 9)); border: 2px solid var(--foreground); border-radius: 50%; background: var(--ed-cover); }
+.sw-range::-moz-range-thumb { box-sizing: border-box; width: max(1.75rem, calc(var(--spacing) * 9)); height: max(1.75rem, calc(var(--spacing) * 9)); border: 2px solid var(--foreground); border-radius: 50%; background: var(--ed-cover); }
+.sw-range:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 1rem; }
+
+/* Cutaway: --mix runs from 0 (clumps) to 1 (every particle apart). */
+.sw-grain { transform: translate(calc(var(--mix) * var(--dx)), calc(var(--mix) * var(--dy))); }
+.sw-coat { opacity: var(--mix); }
+
+.sw-petal { cursor: pointer; transition: transform 0.7s var(--ease-out-soft); outline: none; }
+/* The focus ring follows the petal, with a white gap so it also shows on black. */
+.sw-ring { fill: none; stroke: none; stroke-width: 5; }
+.sw-petal:focus-visible > .sw-ring { stroke: var(--ink); }
+.sw-petal:focus-visible > .sw-ring + path { stroke: #fff; stroke-width: 2; }
+
+/* An A4 sheet is taller than a page of the on-screen book. */
+@media print {
+  [data-edition="swarajya"] .bk-page { --text-sm: 2.5cqw; }
+}

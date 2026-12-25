@@ -7,8 +7,8 @@ import { cn } from "@/lib/utils";
 
 const TOLERANCE = 0.5;
 const verdicts: [limit: number, text: string][] = [
-  [TOLERANCE, "Inside our tolerance. With the two parts touching, almost nobody finds the seam."],
-  [1, "Outside our tolerance. A trained eye may just see it in good light."],
+  [TOLERANCE, "Inside a tolerance of 0.5. With the two parts touching, almost nobody finds the seam."],
+  [1, "Just outside it. A trained eye may just see it in good light."],
   [2, "Visible if you look for it, once the parts sit side by side."],
   [4, "Most people now see two colours."],
   [Infinity, "Plainly two different colours."],
@@ -59,7 +59,7 @@ export function DeltaExplorer() {
               ))}
             </div>
           </fieldset>
-          <p className="mt-6 text-sm text-faint">Your screen is not a lab instrument. Treat what you see as a guide and the number as the lesson.</p>
+          <p className="mt-6 text-sm text-faint">Your screen is not a measuring instrument. Treat what you see as a guide and the number as the lesson.</p>
         </div>
       </div>
     </div>

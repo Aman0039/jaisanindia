@@ -1,6 +1,6 @@
 import { ogCard, ogContentType, ogSize } from "@/lib/og/card";
 
-export const alt = "Contact Swarajya Industries";
+export const alt = "Contact Jaisan India";
 export const size = ogSize;
 export const contentType = ogContentType;
 

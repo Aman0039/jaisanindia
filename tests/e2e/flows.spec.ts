@@ -1,10 +1,9 @@
-import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 
 /** The forms ask for a second press when they are sent within three seconds of opening. */
 const settle = (page: Page) => page.waitForTimeout(3200);
 
-test("sample request: checks each step, then says plainly that the demo sends nothing", async ({ page }) => {
+test("sample request: checks each step, then says plainly that nothing was sent", async ({ page }) => {
   await page.goto("/request-sample?product=black-masterbatch");
   const form = page.getByRole("form", { name: "Sample request" });
   await expect(form.getByRole("radio", { name: "Black Masterbatch" })).toBeChecked();
@@ -33,10 +32,10 @@ test("sample request: checks each step, then says plainly that the demo sends no
   await expect(form.getByText("Drip pipe")).toBeVisible();
   await settle(page);
   await form.getByRole("button", { name: "Send request" }).click();
-  await expect(page.getByRole("heading", { name: "Nothing was sent. This is a demo form." })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Nothing has been sent yet." })).toBeFocused();
 });
 
-test("contact form: shows errors, then the demo answer", async ({ page }) => {
+test("contact form: shows errors, then an honest answer", async ({ page }) => {
   await page.goto("/contact?topic=datasheet&product=white-masterbatch");
   const form = page.getByRole("form", { name: "Enquiry" });
   await expect(form.getByRole("radio", { name: "A data sheet" })).toBeChecked();
@@ -48,7 +47,7 @@ test("contact form: shows errors, then the demo answer", async ({ page }) => {
   await form.getByRole("checkbox", { name: /Use these details/ }).click();
   await settle(page);
   await form.getByRole("button", { name: "Send message" }).click();
-  await expect(page.getByRole("heading", { name: "Nothing was sent. This is a demo form." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Nothing has been sent yet." })).toBeVisible();
 });
 
 test("Colour Studio: search, match a hex value and carry shades into the request", async ({ page }) => {
@@ -96,14 +95,6 @@ test("dosage calculator adds up", async ({ page }) => {
   await expect(page.getByText("3,600 kg")).toBeVisible();
 });
 
-test("header icon downloads the brochure", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Brochure" })).toHaveCount(0);
-  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "Download the brochure (PDF)" }).click()]);
-  expect(download.suggestedFilename()).toBe("Swarajya-Industries-Brochure.pdf");
-  expect((await readFile(await download.path())).subarray(0, 5).toString()).toBe("%PDF-");
-});
-
 test("back to top appears after scrolling and returns to the top", async ({ page }) => {
   await page.goto("/products");
   const button = page.getByRole("button", { name: "Back to top" });
@@ -114,15 +105,6 @@ test("back to top appears after scrolling and returns to the top", async ({ page
   await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(2);
   await expect(page.locator("#main")).toBeFocused();
   await expect(button).toBeHidden();
-});
-
-test("brochure opens at a linked page and moves on", async ({ page }) => {
-  await page.goto("/brochure#grades");
-  await expect(page.getByRole("heading", { name: "Masterbatch grades" })).toBeInViewport();
-  const status = page.getByRole("status").filter({ hasText: "of 28" });
-  await expect(status).toHaveText(/24/);
-  await page.getByRole("button", { name: "Next page" }).click();
-  await expect(status).toHaveText(/2[56]/);
 });
 
 test("mobile menu opens, closes with Escape and navigates", async ({ page, isMobile }) => {

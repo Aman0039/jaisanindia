@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { getShade } from "@/content/shades";
-import { MAX_SHADES, polymerOptions, processOptions, productOptions, quantityOptions, topicOptions } from "./options";
+import { companies, type CompanyId } from "@/content/companies";
+import { DEFAULT_COMPANY, MAX_SHADES, polymerOptions, processOptions, productOptions, quantityOptions, topicOptions } from "./options";
 
 /** Everything the browser and the server agree on. Both sides run the same schema. */
 
@@ -16,6 +17,9 @@ const person = {
   phone: line(30).regex(/^[+()\d\s.-]*$/, "Use only digits, spaces and + ( ) -").refine((v) => v === "" || v.replace(/\D/g, "").length >= 7, "This phone number looks too short"),
   consent: z.boolean().refine((v) => v, "Tick the box so we may use these details to reply"),
 };
+
+/** The group company that should answer; `company` below is the visitor's own. An unknown id is refused, never guessed. */
+const sendTo = z.enum(companies.map((c) => c.id) as [CompanyId, ...CompanyId[]], "Choose one of the three companies").default(DEFAULT_COMPANY);
 
 /** website is a honeypot, elapsed is the time in milliseconds since the form was opened. */
 const guard = { website: z.string().max(200).default(""), elapsed: z.number().default(0) };
@@ -47,6 +51,7 @@ export const sampleStepSchemas = {
 
 export const sampleSchema = z.object({
   kind: z.literal("sample"),
+  sendTo,
   ...sampleStepSchemas.what.shape,
   ...sampleStepSchemas.application.shape,
   ...sampleStepSchemas.you.shape,
@@ -55,6 +60,7 @@ export const sampleSchema = z.object({
 
 export const contactSchema = z.object({
   kind: z.literal("contact"),
+  sendTo,
   topic: oneOf(topicOptions.map((t) => t.value), "Choose a topic"),
   product: z.literal("").or(oneOf(productValues, "Choose a product from the list")),
   ...person,

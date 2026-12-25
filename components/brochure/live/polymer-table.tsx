@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { allPolymers, products } from "@/content/products";
 import { cn } from "@/lib/utils";
+import { Sample } from "@/components/site/sample-note";
 
 /** Range by resin. Choosing a resin fades the ranges that do not suit it. */
 export function PolymerTable() {
@@ -41,7 +42,7 @@ export function PolymerTable() {
         </tbody>
       </table>
       <p role="status" className="bk-live-only mt-3 min-h-[1.6em] text-sm text-soft">{picked ? `${products.filter((p) => p.polymers.includes(picked)).length} of ${products.length} ranges are made for ${picked}.` : ""}</p>
-      <p className="mt-1 text-xs text-faint">Sample data. A blank means ask us: carriers can often be changed.</p>
+      <p className="mt-1 text-xs text-faint"><Sample />A blank means ask us: carriers can often be changed.</p>
     </div>
   );
 }

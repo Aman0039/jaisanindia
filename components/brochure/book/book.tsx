@@ -1,7 +1,9 @@
 "use client";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { motion, useReducedMotion, useSpring, useTransform } from "motion/react";
-import { brochureSpreads, firstPageOfSpread, folioOfSpread, LAST_SPREAD, PAGE_COUNT, spreadOfPage } from "@/content/brochure";
+import { firstPageOfSpread, folioOfSpread, pageCountOf, spreadOfPage } from "@/content/brochure";
+import type { CompanyId } from "@/content/companies";
+import { editions } from "@/content/editions";
 import { ContentsPanel } from "./contents-panel";
 import { PageTurner, type View } from "./page-turner";
 import { Thickness } from "./thickness";
@@ -13,10 +15,12 @@ import { usePageDrag } from "./use-page-drag";
 import { scrollToPage, useReaderPage } from "./use-reader";
 
 const CLOSED: View = { left: 0, right: 0, spread: 0 };
-const spreadFromHash = () => brochureSpreads.findIndex((s) => `#${s.id}` === window.location.hash);
 const focusPage = (book: HTMLElement | null, page: number) => book?.querySelector<HTMLElement>(`:scope > [data-page="${page}"]`)?.focus({ preventScroll: true });
 
-export function Book({ pages }: { pages: ReactNode[] }) {
+/** One company's brochure. `edition` names it; `pages` are its pages in reading order. */
+export function Book({ edition, pages }: { edition: CompanyId; pages: ReactNode[] }) {
+  const { spreads, name } = editions[edition];
+  const lastSpread = spreads.length - 1, pageCount = pageCountOf(spreads);
   const root = useRef<HTMLDivElement>(null);
   const book = useRef<HTMLDivElement>(null);
   const contentsButton = useRef<HTMLButtonElement>(null);
@@ -25,24 +29,24 @@ export function Book({ pages }: { pages: ReactNode[] }) {
   const [contentsOpen, setContentsOpen] = useState(false);
   const isBook = useMedia(BOOK_QUERY);
   const reduced = useReducedMotion() ?? false;
-  const [turner] = useState(() => new PageTurner(LAST_SPREAD, setView));
+  const [turner] = useState(() => new PageTurner(lastSpread, setView));
   const readerPage = useReaderPage(book, !isBook);
   const { fullscreen, toggleFullscreen } = useFullscreen(root);
   const drag = usePageDrag(turner, isBook && !reduced);
   const spread = isBook ? view.spread : spreadOfPage(readerPage);
 
   const go = useCallback((target: number, focus = false) => {
-    const to = Math.min(LAST_SPREAD, Math.max(0, target));
+    const to = Math.min(lastSpread, Math.max(0, target));
     const first = firstPageOfSpread(to);
     if (isBook) turner.go(to); else scrollToPage(book.current, first, true);
     if (focus) requestAnimationFrame(() => focusPage(book.current, first));
-  }, [isBook, turner]);
+  }, [isBook, turner, lastSpread]);
 
   const step = useCallback((by: 1 | -1) => {
     if (isBook) go(turner.spread + by); else scrollToPage(book.current, readerPage + by, false);
   }, [isBook, go, turner, readerPage]);
 
-  useBrochureKeys({ step, go, enabled: !contentsOpen });
+  useBrochureKeys({ step, go, last: lastSpread, enabled: !contentsOpen });
 
   useEffect(() => {
     if (!isBook || !book.current) return;
@@ -58,6 +62,7 @@ export function Book({ pages }: { pages: ReactNode[] }) {
 
   // Opens at the linked place without turning through the book. When the window changes between book and reader, for example
   // because a tablet was turned, the other layout opens at the same place. `settling` ignores what it reports until then.
+  const spreadFromHash = useCallback(() => spreads.findIndex((s) => `#${s.id}` === window.location.hash), [spreads]);
   const place = useRef<number | null>(null);
   const settling = useRef(true);
   useEffect(() => {
@@ -70,20 +75,20 @@ export function Book({ pages }: { pages: ReactNode[] }) {
       timer = window.setTimeout(() => { settling.current = false; }, 250);
     });
     return () => { cancelAnimationFrame(frame); window.clearTimeout(timer); };
-  }, [isBook, turner]);
+  }, [isBook, turner, spreadFromHash]);
   useEffect(() => {
     const onHash = () => { const at = spreadFromHash(); if (at >= 0) go(at); };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
-  }, [go]);
+  }, [go, spreadFromHash]);
   const visited = useRef(false);
   useEffect(() => {
     if (settling.current) return;
     place.current = spread;
     if (spread > 0) visited.current = true;
     if (!visited.current) return;
-    window.history.replaceState(window.history.state, "", `#${brochureSpreads[spread].id}`);
-  }, [spread]);
+    window.history.replaceState(window.history.state, "", `#${spreads[spread].id}`);
+  }, [spread, spreads]);
 
   useEffect(() => {
     const onResize = () => turner.finishAll();
@@ -108,30 +113,30 @@ export function Book({ pages }: { pages: ReactNode[] }) {
 
   const onLinkClick = (event: React.MouseEvent) => {
     const link = (event.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
-    const at = brochureSpreads.findIndex((s) => `#${s.id}` === link?.getAttribute("href"));
+    const at = spreads.findIndex((s) => `#${s.id}` === link?.getAttribute("href"));
     if (at >= 0) { event.preventDefault(); go(at, true); }
   };
 
-  const label = isBook ? folioOfSpread(spread) : String(readerPage + 1);
-  const read = view.right / LAST_SPREAD, readLeft = view.left / LAST_SPREAD;
+  const label = isBook ? folioOfSpread(spread, spreads) : String(readerPage + 1);
+  const read = view.right / lastSpread, readLeft = view.left / lastSpread;
 
   return (
-    <div ref={root} className="bk" onPointerMove={onStageMove}>
+    <div ref={root} className="bk" data-edition={edition} onPointerMove={onStageMove}>
       <div className="bk-stage">
-        <motion.div ref={book} className="bk-book" style={{ "--bk-transform": transform } as unknown as CSSProperties} role="group" aria-roledescription="book" aria-label="Swarajya brochure" onClick={onLinkClick} {...drag}>
+        <motion.div ref={book} className="bk-book" style={{ "--bk-transform": transform } as unknown as CSSProperties} role="group" aria-roledescription="book" aria-label={`${name} brochure`} onClick={onLinkClick} {...drag}>
           <motion.div aria-hidden="true" className="bk-shadow" data-side="left" style={{ opacity: shadowLeft }} />
           <motion.div aria-hidden="true" className="bk-shadow" data-side="right" style={{ opacity: shadowRight }} />
           <Thickness closed={turner.closed} />
           <div aria-hidden="true" className="bk-board" data-side="left" style={{ visibility: view.left > 0 ? "visible" : "hidden" }} />
-          <div aria-hidden="true" className="bk-board" data-side="right" style={{ visibility: view.right < LAST_SPREAD ? "visible" : "hidden" }} />
-          <div aria-hidden="true" className="bk-block" data-side="left" style={{ visibility: view.left > 0 && view.left < LAST_SPREAD ? "visible" : "hidden", transform: `translateX(${-1 - readLeft * 6}px)` }} />
-          <div aria-hidden="true" className="bk-block" data-side="right" style={{ visibility: view.right > 0 && view.right < LAST_SPREAD ? "visible" : "hidden", transform: `translateX(${1 + (1 - read) * 6}px)` }} />
+          <div aria-hidden="true" className="bk-board" data-side="right" style={{ visibility: view.right < lastSpread ? "visible" : "hidden" }} />
+          <div aria-hidden="true" className="bk-block" data-side="left" style={{ visibility: view.left > 0 && view.left < lastSpread ? "visible" : "hidden", transform: `translateX(${-1 - readLeft * 6}px)` }} />
+          <div aria-hidden="true" className="bk-block" data-side="right" style={{ visibility: view.right > 0 && view.right < lastSpread ? "visible" : "hidden", transform: `translateX(${1 + (1 - read) * 6}px)` }} />
 
           {pages.map((node, i) => {
             const of = spreadOfPage(i);
             const left = i % 2 === 1;
             const shown = left ? view.left === of : view.right === of;
-            const item = brochureSpreads[of];
+            const item = spreads[of];
             return (
               <section
                 key={i}
@@ -140,7 +145,7 @@ export function Book({ pages }: { pages: ReactNode[] }) {
                 data-side={left ? "left" : "right"}
                 data-show={shown || (of === view.spread ? "held" : false)}
                 data-near={shown || Math.abs(view.spread - of) <= 1}
-                data-cover={i === 0 ? "front" : i === PAGE_COUNT - 1 ? "back" : undefined}
+                data-cover={i === 0 ? "front" : i === pageCount - 1 ? "back" : undefined}
                 inert={isBook && of !== view.spread ? true : undefined}
                 tabIndex={-1}
                 aria-label={`Page ${i + 1}, ${item.title}`}
@@ -154,18 +159,19 @@ export function Book({ pages }: { pages: ReactNode[] }) {
           <div aria-hidden="true" className="bk-cast" data-side="left" />
           <div aria-hidden="true" className="bk-cast" data-side="right" />
           {isBook && !reduced && spread > 0 && <div aria-hidden="true" className="bk-zone" data-side="left" />}
-          {isBook && !reduced && spread < LAST_SPREAD && <div aria-hidden="true" className="bk-zone" data-side="right" />}
+          {isBook && !reduced && spread < lastSpread && <div aria-hidden="true" className="bk-zone" data-side="right" />}
         </motion.div>
       </div>
 
       <Toolbar
+        edition={edition}
         spread={spread} label={label} fullscreen={fullscreen} contentsButton={contentsButton}
-        canBack={isBook ? spread > 0 : readerPage > 0} canForward={isBook ? spread < LAST_SPREAD : readerPage < PAGE_COUNT - 1}
+        canBack={isBook ? spread > 0 : readerPage > 0} canForward={isBook ? spread < lastSpread : readerPage < pageCount - 1}
         onStep={step} onGo={go} onContents={() => setContentsOpen(true)} onFullscreen={toggleFullscreen}
       />
-      <p role="status" className="sr-only">{`${isBook && spread > 0 && spread < LAST_SPREAD ? "Pages" : "Page"} ${label} of ${PAGE_COUNT}: ${brochureSpreads[spread].title}`}</p>
+      <p role="status" className="sr-only">{`${isBook && spread > 0 && spread < lastSpread ? "Pages" : "Page"} ${label} of ${pageCount}: ${spreads[spread].title}`}</p>
       <div ref={setPanel} />
-      <ContentsPanel open={contentsOpen} onOpenChange={setContentsOpen} spread={spread} onGo={(to) => go(to, true)} onDismissed={() => contentsButton.current?.focus()} container={panel} />
+      <ContentsPanel spreads={spreads} open={contentsOpen} onOpenChange={setContentsOpen} spread={spread} onGo={(to) => go(to, true)} onDismissed={() => contentsButton.current?.focus({ preventScroll: true })} container={panel} />
     </div>
   );
 }

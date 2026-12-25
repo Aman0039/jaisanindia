@@ -4,7 +4,7 @@ import { Slider } from "radix-ui";
 import { usePigment } from "@/components/site/pigment-provider";
 import { deltaE, hexToLab, hexToRgb, inkOn, luminance } from "@/lib/color";
 
-const TARGET = 0.5;
+const CLOSE = 0.5;
 
 /** Moves a colour towards black (or white, when it is dark) until it is the wanted distance away. */
 function shifted(hex: string, distance: number) {
@@ -20,7 +20,7 @@ function shifted(hex: string, distance: number) {
 /** Two halves of one colour field. Push the difference up and the join appears. */
 export function Tolerance() {
   const { shade } = usePigment();
-  const [distance, setDistance] = useState(TARGET);
+  const [distance, setDistance] = useState(CLOSE);
   const batch = useMemo(() => shifted(shade.hex, distance), [shade.hex, distance]);
   const label = "absolute bottom-5 font-medium md:bottom-7";
   return (
@@ -32,7 +32,7 @@ export function Tolerance() {
       <div className="shell mt-6 grid items-center gap-x-8 gap-y-4 md:grid-cols-12">
         <p className="md:col-span-5" aria-live="polite">
           <span className="data font-display text-3xl tracking-[-0.03em]">ΔE {distance.toFixed(1)}</span>
-          <span className="ml-3 text-soft">{distance <= TARGET ? "our target tolerance" : distance < 2 ? "visible side by side" : "outside tolerance"}</span>
+          <span className="ml-3 text-soft">{distance <= CLOSE ? "most eyes see one colour" : distance < 2 ? "visible side by side" : "plainly two colours"}</span>
         </p>
         <Slider.Root min={0.5} max={6} step={0.5} value={[distance]} onValueChange={([v]) => setDistance(v)} className="relative flex h-11 touch-none items-center md:col-span-7">
           <Slider.Track className="relative h-[3px] grow rounded-full bg-foreground/25"><Slider.Range className="absolute h-full rounded-full bg-foreground" /></Slider.Track>

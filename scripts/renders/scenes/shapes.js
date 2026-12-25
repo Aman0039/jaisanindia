@@ -18,7 +18,8 @@ export function turned(points, segments = 128) {
   return weldSeam(new THREE.LatheGeometry(fine.map((p) => new THREE.Vector2(Math.max(p.x, 1e-4), p.y)), segments), fine.length, segments);
 }
 
-function weldSeam(g, row, seg) {
+/** Recomputes normals and joins them where a lathe closes. */
+export function weldSeam(g, row, seg) {
   g.computeVertexNormals();
   const n = g.attributes.normal;
   for (let j = 0; j < row; j++) {

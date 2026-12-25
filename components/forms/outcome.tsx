@@ -1,14 +1,11 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { SampleNote } from "@/components/site/sample-note";
 import { Button } from "@/components/ui/button";
-import { site } from "@/content/site";
-import { mailtoFor, summarise, type SummaryRow } from "@/lib/enquiry/summary";
+import { getCompany, telHref } from "@/content/companies";
+import { mailtoFor, summarise, whatsappFor, type SummaryRow } from "@/lib/enquiry/summary";
 import type { Enquiry } from "@/lib/enquiry/schema";
 import type { Finished, Problem } from "./use-enquiry";
-
-const { salesEmail, phone, phoneHref } = site.contact;
 
 export function Details({ rows }: { rows: SummaryRow[] }) {
   return (
@@ -30,24 +27,25 @@ const messages: Record<Problem, string> = {
   failed: "We could not send this. Your details are still here, so you can try again.",
 };
 
-/** Something went wrong. The form stays filled in and two other ways to reach us are offered. */
+/** Something went wrong. The form stays filled in and three other ways to reach the chosen company are offered. */
 export function ProblemNote({ problem, enquiry }: { problem: Problem | null; enquiry: Enquiry }) {
+  const company = getCompany(enquiry.sendTo);
   return (
     <div role="alert">
       {problem && (
         <div className="mb-8 rounded-lg border border-destructive bg-card p-5">
           <p className="font-medium">{messages[problem]}</p>
-          {problem !== "invalid" && <p className="mt-2 text-soft">You can also <a href={mailtoFor(enquiry, salesEmail)} className="underline underline-offset-4">email the same details</a> or call <a href={phoneHref} className="data underline underline-offset-4">{phone}</a>.</p>}
+          {problem !== "invalid" && <p className="mt-2 text-soft">You can also send the same details <a href={whatsappFor(enquiry)} target="_blank" rel="noopener" className="underline underline-offset-4">by WhatsApp</a> or <a href={mailtoFor(enquiry)} className="underline underline-offset-4">from your own email</a>, or call {company.name} on <a href={telHref(company)} className="data whitespace-nowrap underline underline-offset-4">{company.phone}</a>.</p>}
         </div>
       )}
     </div>
   );
 }
 
-/** Replaces the form once it has been handled. In demo mode it says plainly that nothing was sent. */
+/** Replaces the form once it has been handled. When email is not set up it says plainly that nothing was sent, and offers two ways that do work. */
 export function Outcome({ finished, onEdit }: { finished: Finished; onEdit: () => void }) {
   const heading = useRef<HTMLHeadingElement>(null);
-  const { status, enquiry } = finished;
+  const { status, enquiry } = finished, company = getCompany(enquiry.sendTo);
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
     heading.current?.scrollIntoView({ block: "start" });
@@ -55,18 +53,18 @@ export function Outcome({ finished, onEdit }: { finished: Finished; onEdit: () =
 
   return (
     <div>
-      <h2 ref={heading} tabIndex={-1} className="display-md scroll-mt-4 outline-none">{status === "sent" ? "We have your details." : "Nothing was sent. This is a demo form."}</h2>
+      <h2 ref={heading} tabIndex={-1} className="display-md scroll-mt-4 outline-none">{status === "sent" ? "We have your details." : "Nothing has been sent yet."}</h2>
       <p className="lede mt-5 max-w-[46ch]">
         {status === "sent"
-          ? <>Our team will reply to {enquiry.email}. A copy of what you sent is below.</>
-          : <>Email is not connected on this site yet, so your details were not passed on or stored. You can send them from your own mail program instead.</>}
+          ? <>{company.name} will reply to {enquiry.email}. A copy of what you sent is below.</>
+          : <>This form is not connected to email yet, so your details were not passed on or stored. Send them to {company.name} yourself: the message is already written.</>}
       </p>
       <div className="mt-8 flex flex-wrap gap-3">
         {status === "sent"
           ? <Button asChild size="lg"><Link href="/colour-studio">Open the Colour Studio</Link></Button>
-          : <><Button asChild size="lg"><a href={mailtoFor(enquiry, salesEmail)}>Open in my email</a></Button><Button size="lg" variant="outline" onClick={onEdit}>Edit the details</Button></>}
+          : <><Button asChild size="lg"><a href={whatsappFor(enquiry)} target="_blank" rel="noopener">Send by WhatsApp</a></Button><Button asChild size="lg" variant="outline"><a href={mailtoFor(enquiry)}>Send from my email</a></Button><Button size="lg" variant="ghost" onClick={onEdit}>Edit the details</Button></>}
       </div>
-      {status === "demo" && <SampleNote className="mt-4">The address {salesEmail} is a sample and may not be read by anyone.</SampleNote>}
+      {status === "demo" && <p className="mt-5 text-soft">Or call <a href={telHref(company)} className="data whitespace-nowrap underline underline-offset-4">{company.phone}</a>.</p>}
       <h3 className="display-sm mt-14 mb-5">What you entered</h3>
       <Details rows={summarise(enquiry)} />
     </div>

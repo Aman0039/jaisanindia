@@ -28,6 +28,15 @@ const nextConfig: NextConfig = {
     root: __dirname,
     rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } },
   },
+  async redirects() {
+    return [
+      { source: "/companies", destination: "/#companies", permanent: false },
+      { source: "/companies/jaisan-india", destination: "/about", permanent: false },
+      // Addresses of the first, single brochure.
+      { source: "/brochure/print", destination: "/brochure", permanent: true },
+      { source: "/swarajya-brochure.pdf", destination: "/brochures/swarajya-industries.pdf", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

@@ -30,7 +30,9 @@
 
 /* ---------- reader ---------- */
 @media not all and (min-width: 960px) and (min-height: 560px) {
-  html:has(.bk-book) { scroll-snap-type: y proximity; scroll-padding-top: 0; /* keeps keyboard focus above the toolbar */ scroll-padding-bottom: 5rem; }
+  html:has(.bk-book) { scroll-snap-type: y proximity; scroll-padding-top: 0; }
+  /* Keeps keyboard focus above the toolbar. On the page itself this would also move the reader whenever a toolbar button takes focus. */
+  .bk-page :is(a, button, input, select, [tabindex]) { scroll-margin-block: 1rem calc(var(--bk-bar) + 1rem); }
 }
 /* Pages further on are laid out as they come near, which shows the first one sooner. */
 @media screen and (max-width: 959.98px), screen and (max-height: 559.98px) {
@@ -126,7 +128,7 @@
   .bk-page[data-cover="front"]::after { background: linear-gradient(90deg, rgb(20 18 16 / 0.22), transparent 1.2% 4.2%, rgb(20 18 16 / 0.2) 4.8%, rgb(255 255 255 / 0.16) 5.6%, transparent 7%); }
   .bk-page[data-cover="back"]::after { background: linear-gradient(270deg, rgb(20 18 16 / 0.22), transparent 1.2% 4.2%, rgb(20 18 16 / 0.2) 4.8%, rgb(255 255 255 / 0.16) 5.6%, transparent 7%); }
 
-  .bk-board { display: block; position: absolute; top: calc(var(--bk-over) * -1); bottom: calc(var(--bk-over) * -1); width: calc(50% + var(--bk-over)); background: color-mix(in srgb, var(--pigment) 88%, var(--ink)); }
+  .bk-board { display: block; position: absolute; top: calc(var(--bk-over) * -1); bottom: calc(var(--bk-over) * -1); width: calc(50% + var(--bk-over)); background: var(--bk-board-tone, color-mix(in srgb, var(--pigment) 88%, var(--ink))); }
   .bk-board[data-side="right"] { left: 50%; border-radius: 0 0.4rem 0.4rem 0; }
   .bk-board[data-side="left"] { right: 50%; border-radius: 0.4rem 0 0 0.4rem; }
   .bk-shadow { display: block; position: absolute; top: 4%; bottom: 0; width: 49%; background: rgb(20 18 16 / 0.36); box-shadow: 0 2.2rem 3.5rem 0.2rem rgb(20 18 16 / 0.42), 0 0.4rem 0.9rem rgb(20 18 16 / 0.3); }

@@ -10,7 +10,7 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
   return (
     <section className="shell flex min-h-[80svh] flex-col justify-center pt-[calc(var(--header-h)+2rem)] pb-20">
       <h1 className="display-lg max-w-[14ch]">This page did not load properly.</h1>
-      <p className="lede mt-8 max-w-[46ch]">The fault is on our side. Try again, and if it keeps happening write to <a href={`mailto:${site.contact.infoEmail}`} className="underline underline-offset-4">{site.contact.infoEmail}</a>.</p>
+      <p className="lede mt-8 max-w-[46ch]">The fault is on our side. Try again, and if it keeps happening write to <a href={`mailto:${site.contact.email}`} className="underline underline-offset-4">{site.contact.email}</a>.</p>
       <div className="mt-9 flex flex-wrap gap-3">
         <Button size="lg" onClick={() => retry()}>Try again</Button>
         <Button asChild size="lg" variant="outline"><Link href="/">Go to the home page</Link></Button>

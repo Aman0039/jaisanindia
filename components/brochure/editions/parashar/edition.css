@@ -1,0 +1,51 @@
+/* Parashar Colour Chem: a colour atlas. White paper, grotesque type, and one spectrum that runs through the book as thumb tabs. */
+[data-edition="parashar"] {
+  --pr-crimson: #c4122f;
+  --pr-powder: #6d0c1c;
+  --ed-cover: #ffffff;
+  --ed-on-cover: #141210;
+  --bk-board-tone: var(--pr-crimson);
+  --bk-edge: #ffffff;
+  --paper: #ffffff;
+  --paper-deep: #f0f0ee;
+  --background: var(--paper);
+  /* First and last centre line of the thumb tabs, shared by the contents list and the page edges. */
+  --pr-rows-top: 24%;
+  --pr-rows-bottom: 9%;
+}
+@layer components {
+  [data-edition="parashar"] .bk-page h2 { font-family: var(--font-sans); font-weight: 500; line-height: 0.98; letter-spacing: -0.05em; }
+}
+
+.pr-crimson { --background: var(--pr-crimson); --foreground: #fff; --soft: #fff; --faint: #fff; --line: rgb(255 255 255 / 0.4); --ring: #fff; background-color: var(--pr-crimson); color: #fff; }
+.pr-rows { position: absolute; top: var(--pr-rows-top); bottom: var(--pr-rows-bottom); }
+
+.pr-tab { position: absolute; z-index: 1; width: 5cqw; aspect-ratio: 1; border-radius: 50%; translate: 0 -50%; pointer-events: none; }
+.pr-tab[data-side="left"] { left: -2.5cqw; }
+.pr-tab[data-side="right"] { right: -2.5cqw; }
+
+.pr-chain { --d: 19.4cqw; }
+.pr-plane { width: 74cqw; }
+@media not all and (min-width: 960px) and (min-height: 560px) { .pr-plane { width: 100%; } }
+/* A printed page is taller, so the drawings may grow. */
+.bk-print .pr-chain { --d: 23.4cqw; }
+.bk-print .pr-plane { width: 100%; }
+.bk-print .pr-heat li { padding-block: 1.4cqw 2cqw; }
+
+/* Swatches whose colour follows a choice. */
+.pr-ease { transition: opacity 0.5s var(--ease-out-soft), stroke 0.5s, fill 0.5s, background-color 0.5s, color 0.5s; }
+.pr-move { transition: transform 1.1s var(--ease-out-soft); }
+
+/* A slider in the book's own vocabulary: a rule and a dot. */
+.pr-range { appearance: none; display: block; height: 2.75rem; background: linear-gradient(var(--foreground), var(--foreground)) center / calc(100% - 1.75rem) 1px no-repeat; cursor: ew-resize; touch-action: pan-y; }
+.pr-range::-webkit-slider-thumb { appearance: none; width: 1.75rem; height: 1.75rem; border-radius: 50%; border: 0; background: var(--pr-crimson); }
+.pr-range::-moz-range-thumb { width: 1.75rem; height: 1.75rem; border-radius: 50%; border: 0; background: var(--pr-crimson); }
+
+@media (min-width: 960px) and (min-height: 560px) { .pr-range { height: 2rem; } }
+
+/* The cover settles once, as powder does. Copies used for page turns stay still. */
+@media (prefers-reduced-motion: no-preference) {
+  .bk-book > [data-cover="front"] .pr-loose { animation: pr-settle 2.6s var(--ease-out-soft) both; }
+  @keyframes pr-settle { from { transform: rotate(-16deg) scale(1.09); opacity: 0.35; } }
+}
+@media (prefers-reduced-motion: reduce) { .pr-ease, .pr-move { transition: none; } }

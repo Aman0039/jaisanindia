@@ -29,13 +29,13 @@ function crumb(seed) {
 }
 
 /** Cone of powder at its angle of repose: rounded tip, slumped flanks and a thin skirt at the foot. */
-function heap({ x: cx, z: cz, r, h, seed, tip = 0.13 }) {
+function heap({ x: cx, z: cz, r, h, seed, tip = 0.13, uneven = 1 }) {
   const n = noise2(seed), m = noise2(seed + 5), edge = noise2(seed + 9);
   return (x, z) => {
     const dx = x - cx, dz = z - cz, a = Math.atan2(dz, dx), len = Math.hypot(dx, dz);
     if (len > r * 1.7) return 0;
     const warp = (m(x * 0.7 + 50, z * 0.7 + 50) - 0.5) * 0.2 + (edge(x * 3.1 + 70, z * 3.1 + 70) - 0.5) * 0.06 + (edge(x * 10 + 170, z * 10 + 170) - 0.5) * 0.03;
-    const wob = 1 + 0.1 * Math.sin(a * 2 + seed) + 0.05 * Math.sin(a * 5 + seed * 2), d = len / (r * wob) + warp * Math.min(1, len / (r * 0.35));
+    const wob = 1 + uneven * (0.1 * Math.sin(a * 2 + seed) + 0.05 * Math.sin(a * 5 + seed * 2)), d = len / (r * wob) + warp * Math.min(1, len / (r * 0.35));
     const t = 1 - (Math.sqrt(d * d + tip * tip) - tip * 0.35), slope = 0.5 * (t + Math.sqrt(t * t + 0.006)) - 0.012;
     if (slope <= 0) return 0;
     const run = n(a * 5 + 40, d * 1.8 + seed) - 0.5;
@@ -97,5 +97,44 @@ export function inorganicPigments() {
   s.light({ pos: [-14, 7.5, 3], target: [0, 0.8, 0], w: 5, h: 5, power: 34, soft: 0.5, color: "#fff4e6" });
   s.light({ pos: [10, 7, 9], target: [0, 1, 0], w: 9, h: 9, power: 1.4, soft: 0.7 });
   s.grade = { spp: 96, exposure: 1.14, contrast: 0.18 };
+  return s;
+}
+
+export function powderSpectrum() {
+  const s = new Studio(), hues = ["#d11a1f", "#ee4a0c", "#fb8a00", "#f7c20a", "#3f9d2c", "#00897f", "#1368c4", "#2b2fa8", "#6a279c"];
+  s.backdrop([0.9, 0.9, 0.9], { back: -40, radius: 16, coat: 0 });
+  hues.forEach((hex, i) => {
+    // Along a curve that starts at the front left and swings away to the back right.
+    const a = ((101 - i * 15) * Math.PI) / 180, o = { x: -4.4 + 11.9 * Math.cos(a), z: -8.8 + 11.4 * Math.sin(a), r: 1.5, h: 1.8, seed: 140 + i * 7, tip: 0.1, uneven: 0.3 }, c = lin(hex).map((v) => v * 0.72), f = heap(o);
+    const g = grainy(200 + i * 9, 0.05, 1), y = (x, z) => { const b = f(x + o.x, z + o.z) - 0.01; return b > 0 ? b + g(x + 9, z + 9) * Math.min(1, b * 6) : -0.05; };
+    const mat = { color: c, coat: 0, bumpScale: 40, bump: 0.2, mottle: 0.08 }, here = (x, z) => Math.max(0, f(x, z));
+    s.add(field(o.r * 3, o.r * 3, 460, 460, y), mat, xf([o.x, 0, o.z]));
+    scatter(s, here, { count: 420, spread: [o.r * 0.3, o.r * 1.1], seed: 300 + i, mat: { color: c, coat: 0 }, centre: [o.x, o.z], size: [0.008, 0.035] });
+    scatter(s, here, { count: 520, spread: [o.r * 0.95, o.r * 1.3], seed: 330 + i, mat: { color: c, coat: 0 }, centre: [o.x, o.z], size: [0.005, 0.024] });
+  });
+  s.camera({ eye: [0, 13.2, 18.6], target: [0, 0.2, -3.4], fov: 34.5, focus: [0, 0.8, 0.6], aperture: 0.16 });
+  s.env = { top: [0.62, 0.62, 0.63], mid: [0.5, 0.5, 0.51], low: [0.3, 0.3, 0.3] };
+  s.light({ pos: [-34, 23, -12], target: [0, 0.5, -3], w: 11, h: 11, power: 78, soft: 0.5, color: "#fffefb" });
+  s.grade = { spp: 96, exposure: 1.42, contrast: 0.2, shoulder: 0.9, vignette: 0 };
+  return s;
+}
+
+export function powderCrimson() {
+  const s = new Studio(), colour = [0.47, 0.013, 0.044], w = noise2(31), fine = grainy(9, 0.05, 0.7), clod = noise2(55), run = noise2(70);
+  // A dune seen along its crest: the left flank lies as it fell and catches the light, the right was sliced smooth and stays dark.
+  const y = (x, z) => {
+    const crest = 1.9 + 0.5 * z + 0.9 * Math.sin(z * 0.45 + 0.4) + 0.22 * (w(z * 1.3 + 40, 9) - 0.5), d = x - crest, top = 3.5 - 0.016 * (z + 1) ** 2 + 0.5 * (w(z * 0.6 + 60, 5) - 0.5) + 0.12 * (w(z * 3 + 80, 7) - 0.5);
+    const cut = d > 0, soft = Math.sqrt(d * d + 0.0015) - 0.04, gully = 0.55 * (run(z * 1.15 + d * 0.25 + 30, d * 0.3 + 30) - 0.5) * Math.min(1, soft * 0.8);
+    const fall = cut ? soft * 0.95 + 0.012 * soft * soft : soft * 0.66 + gully, rough = cut ? 0.22 : 1;
+    return Math.max(-1.2, top - fall) + rough * fine(x, z) * Math.min(1, 0.3 + soft * 2) + (cut ? 0 : 0.2 * Math.max(0, clod(x * 2.2 + 50, z * 2.2 + 50) - 0.58) * Math.min(1, soft));
+  };
+  s.add(field(26, 24, 1620, 1490, y, null, -3), { color: colour, coat: 0, bumpScale: 34, bump: 0.42, mottle: 0.12 });
+  s.backdrop(colour.map((v) => v * 0.55), { back: -34, radius: 12, y: -1.3, front: -13, coat: 0 });
+  scatter(s, y, { count: 5200, spread: [0.2, 9], seed: 15, mat: { color: colour, coat: 0 }, size: [0.008, 0.055], centre: [-3, 1] });
+  s.camera({ eye: [-0.6, 7.2, 11.8], target: [0.1, 1.9, -1], fov: 32, focus: [0.4, 2.9, 1.2], aperture: 0.15 });
+  s.env = { top: [0.22, 0.18, 0.2], mid: [0.15, 0.11, 0.12], low: [0.05, 0.03, 0.03] };
+  s.light({ pos: [-28, 16.4, -13], target: [0, 1.6, 0], w: 9, h: 9, power: 74, soft: 0.5, color: "#fff0e6" });
+  s.light({ pos: [12, 7, 8], target: [0, 1, 1], w: 9, h: 9, power: 0.9, soft: 0.7, color: "#ffd9dc" });
+  s.grade = { spp: 100, exposure: 0.98, contrast: 0.32 };
   return s;
 }

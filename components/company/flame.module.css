@@ -1,0 +1,10 @@
+.box { overflow: hidden; view-timeline: --flame block; }
+.petal { transform-origin: 55px 53px; }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .petal { animation: open linear both; animation-timeline: --flame; animation-range: entry 10% entry 100%; }
+    .petal:nth-of-type(2) { --fold: 30deg; }
+    .petal:nth-of-type(4) { --fold: -30deg; }
+  }
+}
+@keyframes open { from { transform: rotate(var(--fold, 0deg)) scale(0.82); } }

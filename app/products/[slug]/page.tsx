@@ -7,6 +7,7 @@ import { ProductHero } from "@/components/catalogue/products/product-hero";
 import { IndustrySection, ProductPager, ShadeSection } from "@/components/catalogue/products/product-related";
 import { relatedShades } from "@/components/catalogue/products/related-shades";
 import { JsonLd } from "@/components/site/json-ld";
+import { companies } from "@/content/companies";
 import { getIndustry, type Industry } from "@/content/industries";
 import { getProduct, products, type Product } from "@/content/products";
 import { site } from "@/content/site";
@@ -37,7 +38,7 @@ const productLd = (product: Product) => ({
   url: abs(`/products/${product.slug}`),
   category: product.kind === "masterbatch" ? "Masterbatch" : "Pigment",
   brand: { "@type": "Brand", name: site.name },
-  manufacturer: { "@id": abs("/#organization") },
+  manufacturer: companies.map((c) => ({ "@id": abs(`/#${c.id}`) })),
   additionalProperty: product.specs.map(({ label, value }) => ({ "@type": "PropertyValue", name: label, value })),
 });
 

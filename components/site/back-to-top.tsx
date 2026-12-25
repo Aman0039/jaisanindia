@@ -37,8 +37,11 @@ export function BackToTop() {
     window.scrollTo({ top: 0, behavior: reduced ? "instant" : "smooth" });
   };
 
-  // Two pages keep their own bar at the bottom of the window; the button rests above it.
-  const raised = pathname === "/brochure" ? "bottom-20" : pathname === "/colour-studio" && saved.length > 0 ? "bottom-36 md:bottom-24" : "bottom-5 md:bottom-8";
+  // Inside a brochure the toolbar moves the reader around, and the button would cover page numbers.
+  if (/^\/brochure\/./.test(pathname)) return null;
+
+  // The Colour Studio keeps its shortlist at the bottom of the window; the button rests above it.
+  const raised = pathname === "/colour-studio" && saved.length > 0 ? "bottom-36 md:bottom-24" : "bottom-5 md:bottom-8";
 
   return (
     <button

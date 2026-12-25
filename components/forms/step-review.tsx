@@ -5,7 +5,7 @@ import { summarise } from "@/lib/enquiry/summary";
 import { Details } from "./outcome";
 import { steps } from "./sample-draft";
 
-const groups = [["Product", "Shades", "Colour reference"], ["Polymer", "Process", "End use", "Quantity", "Requirements"], ["Name", "Company", "Email", "Phone", "Deliver to", "Message"]];
+const groups = [["Product", "Shades", "Colour reference"], ["Polymer", "Process", "End use", "Quantity", "Requirements"], ["Name", "Company", "Email", "Phone", "Deliver to", "Message", "Send to"]];
 
 export function StepReview({ enquiry, onEdit }: { enquiry: SampleEnquiry; onEdit: (step: number) => void }) {
   const rows = summarise(enquiry);

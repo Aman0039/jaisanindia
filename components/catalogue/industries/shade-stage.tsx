@@ -24,7 +24,7 @@ export function ShadeStage({ shades, partsLine }: { shades: Shade[]; partsLine: 
         <h2 id="palette" className="display-lg max-w-[18ch]">{partsLine}</h2>
         <div className="mt-16 grid gap-10 md:mt-28 lg:grid-cols-12 lg:items-end lg:gap-8">
           <div className="lg:col-span-7">
-            <p id="palette-hint" className="max-w-[46ch]">Shades this industry asks for. Choose one to see it at full size.</p>
+            <p id="palette-hint" className="max-w-[46ch]">Shades to start from. Choose one to see it at full size.</p>
             <ul aria-describedby="palette-hint" className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
               {shades.map((shade) => {
                 const selected = shade.code === current.code;

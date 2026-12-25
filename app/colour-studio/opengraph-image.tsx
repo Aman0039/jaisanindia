@@ -1,6 +1,6 @@
 import { ogCard, ogContentType, ogSize } from "@/lib/og/card";
 
-export const alt = "Colour Studio by Swarajya Industries";
+export const alt = "Colour Studio by Jaisan India";
 export const size = ogSize;
 export const contentType = ogContentType;
 

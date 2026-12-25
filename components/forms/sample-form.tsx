@@ -1,7 +1,6 @@
 "use client";
 import { use, useEffect, useRef, useState } from "react";
 import { browser } from "react-dom";
-import { useSearchParams } from "next/navigation";
 import { motion, useReducedMotion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { getShade } from "@/content/shades";
@@ -19,25 +18,15 @@ import { StepWhat } from "./step-what";
 import { StepYou } from "./step-you";
 import { useDraft } from "./use-draft";
 import { useEnquiry } from "./use-enquiry";
+import { useLink } from "./use-link";
 
 export function SampleForm() {
   use(browser("The form restores answers saved in this tab."));
-  const link = useSearchParams().get("product") ?? "";
-  const [current, setCurrent] = useState(link);
-  if (link && link !== current) setCurrent(link);
-
-  // The product is in the draft now. Taking it out of the address means a reload keeps the visitor's own choice, while a new click on a product link always counts.
-  useEffect(() => {
-    if (!link) return;
-    const url = new URL(window.location.href);
-    url.searchParams.delete("product");
-    window.history.replaceState(window.history.state, "", url);
-  }, [link]);
-
-  return <GuidedForm key={current} link={current} />;
+  const { values, visit } = useLink(["product", "company"]);
+  return <GuidedForm key={visit} link={values} />;
 }
 
-function GuidedForm({ link }: { link: string }) {
+function GuidedForm({ link }: { link: { product: string; company: string } }) {
   const { draft, update, clear } = useDraft("swarajya:sample-request", emptySample, (saved) => prepareSample(saved, link));
   const shades = useShortlist().filter((code) => getShade(code));
   const { form, errors, report, forget, send, pending, problem, setProblem, finished, setFinished } = useEnquiry();

@@ -26,16 +26,16 @@ export async function settled(options) {
   return list.map((b) => ({ ...b, pos: new THREE.Vector3(...b.pos), quat: new THREE.Quaternion(...b.quat) }));
 }
 
-/** Drops `count` pellets into a bed and lets them come to rest. `floor(x, z)` is the ground height. */
-export function settle({ count, width, depth, floor = () => 0, seed = 1, steps = 300, length = [0.42, 0.56], walls = true, spawn = 1.18 }) {
-  const rand = rng(seed), n = count;
+/** Drops `count` pellets into a bed and lets them come to rest. `floor(x, z)` is the ground height. `at` starts them from given points instead, `fence(x, z)` returns how far a pellet must move to stay inside a shape. More `grip` lets heaps stand steeper. */
+export function settle({ count, width, depth, floor = () => 0, seed = 1, steps = 300, length = [0.42, 0.56], walls = true, spawn = 1.18, at, fence, grip = 0.5 }) {
+  const rand = rng(seed), n = at?.length ?? count;
   const x = new Float32Array(n * 3), px = new Float32Array(n * 3), v = new Float32Array(n * 3), w = new Float32Array(n * 3);
   const q = new Float32Array(n * 4), pq = new Float32Array(n * 4), R = new Float32Array(n * 9), rad = new Float32Array(n), half = new Float32Array(n), pts = [];
   const nx = Math.floor(width / spawn), nz = Math.floor(depth / spawn);
   for (let i = 0; i < n; i++) {
     const layer = Math.floor(i / (nx * nz)), ix = i % nx, iz = Math.floor(i / nx) % nz;
     const X = (ix + 0.5 + (rand() - 0.5) * 0.3) * spawn - (nx * spawn) / 2, Z = (iz + 0.5 + (rand() - 0.5) * 0.3) * spawn - (nz * spawn) / 2;
-    x.set([X, floor(X, Z) + 0.8 + layer * spawn + rand() * 0.2, Z], i * 3);
+    x.set(at?.[i] ?? [X, floor(X, Z) + 0.8 + layer * spawn + rand() * 0.2, Z], i * 3);
     q.set(new THREE.Quaternion(rand() - 0.5, rand() - 0.5, rand() - 0.5, rand() - 0.5).normalize().toArray(), i * 4);
     rad[i] = 0.48 + rand() * 0.04; half[i] = length[0] + rand() * (length[1] - length[0]);
     pts.push(surfacePoints(rad[i], half[i]));
@@ -65,7 +65,7 @@ export function settle({ count, width, depth, floor = () => 0, seed = 1, steps =
     if (j >= 0) { tx -= x[j * 3] - px[j * 3]; ty -= x[j * 3 + 1] - px[j * 3 + 1]; tz -= x[j * 3 + 2] - px[j * 3 + 2]; }
     const dn = tx * Nx + ty * Ny + tz * Nz; tx -= dn * Nx; ty -= dn * Ny; tz -= dn * Nz;
     const tl = Math.hypot(tx, ty, tz); if (tl < 1e-7) return;
-    const s = Math.min(1, (0.5 * L * 2) / tl) * (j >= 0 ? 0.5 : 1);
+    const s = Math.min(1, (grip * L * 2) / tl) * (j >= 0 ? 0.5 : 1);
     x[i * 3] -= tx * s; x[i * 3 + 1] -= ty * s; x[i * 3 + 2] -= tz * s;
     if (j >= 0) { x[j * 3] += tx * s; x[j * 3 + 1] += ty * s; x[j * 3 + 2] += tz * s; }
   };
@@ -127,6 +127,7 @@ export function settle({ count, width, depth, floor = () => 0, seed = 1, steps =
       for (let k = 0; k < pairs.length; k += 2) { test(pairs[k], pairs[k + 1]); test(pairs[k + 1], pairs[k]); }
       for (let i = 0; i < n; i++) {
         ground(i);
+        if (fence) { const [a, b] = fence(x[i * 3], x[i * 3 + 2]); x[i * 3] += a; x[i * 3 + 2] += b; }
         if (walls) { x[i * 3] = Math.max(-width / 2, Math.min(width / 2, x[i * 3])); x[i * 3 + 2] = Math.max(-depth / 2, Math.min(depth / 2, x[i * 3 + 2])); }
       }
     }

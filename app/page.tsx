@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { BrochureTeaser } from "@/components/home/brochure-teaser";
 import { Closing } from "@/components/home/closing";
+import { Companies } from "@/components/home/companies/companies";
 import { Hero } from "@/components/home/hero/hero";
 import { IndustryTiles } from "@/components/home/industries";
 import { Process } from "@/components/home/process/process";
@@ -22,6 +23,7 @@ export default function Home() {
   return (
     <>
       <Hero />
+      <Companies />
       <Statement />
       <ProductRange />
       <Process />

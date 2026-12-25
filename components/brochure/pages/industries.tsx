@@ -3,13 +3,13 @@ import { RenderImage } from "@/components/site/render-image";
 import { brochureCopy } from "@/content/brochure";
 import { industries, type Industry } from "@/content/industries";
 import { cn } from "@/lib/utils";
-import { Sheet } from "./parts";
+import { Sheet, type PageProps } from "./parts";
 
 const [packaging, automotive, agriculture, pipes, textiles, appliances] = industries;
 
-export function IndustriesLeft() {
+export function IndustriesLeft({ folio }: PageProps) {
   return (
-    <Sheet folio={20}>
+    <Sheet folio={folio}>
       <div className="bk-pad flex flex-1 flex-col gap-6">
         <h2 className="text-4xl">{brochureCopy.industries.title}</h2>
         <Plate industry={packaging} large />
@@ -19,9 +19,9 @@ export function IndustriesLeft() {
   );
 }
 
-export function IndustriesRight() {
+export function IndustriesRight({ folio }: PageProps) {
   return (
-    <Sheet folio={21}>
+    <Sheet folio={folio}>
       <div className="bk-pad flex flex-1 flex-col gap-8">
         <div className="grid grid-cols-2 gap-8"><Plate industry={pipes} /><Plate industry={textiles} /></div>
         <Plate industry={appliances} large />

@@ -1,54 +1,55 @@
 "use client";
-import { use, useRef, useState } from "react";
+import { use, useEffect, useRef, useState } from "react";
 import { browser } from "react-dom";
-import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { ADVISE, productName, productOptions, topicOptions } from "@/lib/enquiry/options";
+import { ADVISE, companyFromLink, DEFAULT_COMPANY, productName, productOptions, topicOptions } from "@/lib/enquiry/options";
 import { check, contactSchema, type ContactEnquiry } from "@/lib/enquiry/schema";
 import { focusAfter } from "@/lib/focus";
+import { CompanyChoice } from "./company-choice";
 import { areaClass, Choice, Field, Honeypot, selectClass } from "./field";
 import { Outcome, ProblemNote } from "./outcome";
 import { ConsentField, PersonFields } from "./person-fields";
 import { useDraft } from "./use-draft";
 import { useEnquiry } from "./use-enquiry";
+import { useLink } from "./use-link";
 
-type ContactDraft = Omit<ContactEnquiry, "kind" | "website" | "elapsed"> & { startedAt: number; fromLink: string };
-const empty: ContactDraft = { topic: "general", product: "", name: "", company: "", email: "", phone: "", message: "", consent: false, startedAt: 0, fromLink: "" };
+type ContactDraft = Omit<ContactEnquiry, "kind" | "website" | "elapsed"> & { startedAt: number };
+type Link = Record<"topic" | "product" | "company", string>;
+const empty: ContactDraft = { sendTo: DEFAULT_COMPANY, topic: "general", product: "", name: "", company: "", email: "", phone: "", message: "", consent: false, startedAt: 0 };
 const listed = productOptions.filter((p) => p.value !== ADVISE);
 
 const askFor = (product: string) => `Please send me the data sheet for ${productName(product)}.`;
 
-/** Applies ?topic= and ?product= once, then leaves the visitor's own changes alone. Words the visitor typed are never replaced. */
-function prepare(saved: ContactDraft, topicParam: string, productParam: string): ContactDraft {
-  const next = { ...saved, startedAt: saved.startedAt || Date.now() };
-  const topic = topicOptions.some((t) => t.value === topicParam) ? topicParam : "";
-  const product = listed.some((p) => p.value === productParam) ? productParam : "";
-  const fromLink = `${topic}|${product}`;
-  if ((!topic && !product) || fromLink === saved.fromLink) return next;
+/** Fills in what the link asked for. Words the visitor typed are never replaced. */
+function prepare(saved: ContactDraft, link: Link): ContactDraft {
+  const next = { ...saved, startedAt: saved.startedAt || Date.now(), sendTo: companyFromLink(link.company) || companyFromLink(saved.sendTo) || DEFAULT_COMPANY };
+  const topic = topicOptions.some((t) => t.value === link.topic) ? link.topic : "";
+  const product = listed.some((p) => p.value === link.product) ? link.product : "";
+  if (!topic && !product) return next;
   const untouched = !saved.message.trim() || listed.some((p) => saved.message === askFor(p.value));
   const message = !untouched ? saved.message : topic === "datasheet" && product ? askFor(product) : "";
-  return { ...next, topic: topic || saved.topic, product: product || saved.product, message, fromLink };
+  return { ...next, topic: topic || saved.topic, product: product || saved.product, message };
 }
 
 export function ContactForm() {
   use(browser("The form restores answers saved in this tab."));
-  const params = useSearchParams();
-  const topic = params.get("topic") ?? "", product = params.get("product") ?? "";
-  return <Form key={`${topic}|${product}`} topic={topic} product={product} />;
+  const { values, visit } = useLink(["topic", "product", "company"]);
+  return <Form key={visit} link={values} visit={visit} />;
 }
 
-function Form({ topic, product }: { topic: string; product: string }) {
-  const { draft, update, clear } = useDraft("swarajya:contact", empty, (saved) => prepare(saved, topic, product));
+function Form({ link, visit }: { link: Link; visit: number }) {
+  const { draft, update, clear } = useDraft("swarajya:contact", empty, (saved) => prepare(saved, link));
   const { form, errors, report, forget, send, pending, problem, finished, setFinished } = useEnquiry();
   const heading = useRef<HTMLHeadingElement>(null);
   const [website, setWebsite] = useState("");
+  // Whoever comes with a question already chosen is taken to it. The company cards stand above the form.
+  useEffect(() => { if (visit > 0) form.current?.scrollIntoView({ block: "start" }); }, [visit, form]);
   const patch = (next: Partial<ContactDraft>) => { update(next); forget(Object.keys(next)); };
 
   const toEnquiry = (): ContactEnquiry => {
-    const { startedAt, fromLink, ...answers } = draft;
-    void fromLink;
+    const { startedAt, ...answers } = draft;
     return { kind: "contact", ...answers, website, elapsed: Date.now() - startedAt };
   };
 
@@ -66,9 +67,10 @@ function Form({ topic, product }: { topic: string; product: string }) {
   if (finished) return <Outcome finished={finished} onEdit={() => { setFinished(null); focusAfter(() => heading.current); }} />;
 
   return (
-    <form ref={form} onSubmit={onSubmit} noValidate aria-label="Enquiry" className="relative grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2">
-      <div className="sm:col-span-2">
-        <h2 ref={heading} tabIndex={-1} className="display-md mb-9 outline-none">Send a message</h2>
+    <form ref={form} onSubmit={onSubmit} noValidate aria-label="Enquiry" className="relative grid scroll-mt-10 grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2">
+      <div className="grid gap-8 sm:col-span-2">
+        <h2 ref={heading} tabIndex={-1} className="display-md outline-none">Send a message</h2>
+        <CompanyChoice value={draft.sendTo} onChange={(sendTo) => patch({ sendTo })} error={errors.sendTo} />
         <Choice name="topic" legend="What is it about?" options={topicOptions} value={draft.topic} onChange={(value) => patch({ topic: value })} error={errors.topic} />
       </div>
       <Field name="product" label="Product" optional error={errors.product} className="sm:col-span-2">

@@ -3,12 +3,13 @@ import { Button } from "@/components/ui/button";
 import { RenderImage } from "@/components/site/render-image";
 import { getProduct, pigments } from "@/content/products";
 import { brochureCopy } from "@/content/brochure";
-import { GradeTable, PAGE_IMAGE_SIZES, pageButton, Sheet, SpreadImage } from "./parts";
+import { Sample } from "@/components/site/sample-note";
+import { GradeTable, PAGE_IMAGE_SIZES, pageButton, Sheet, SpreadImage, type PageProps } from "./parts";
 
 const black = getProduct("black-masterbatch")!;
 const white = getProduct("white-masterbatch")!;
 
-const SampleData = () => <p className="text-xs text-faint">Sample data. Ask for the data sheet of your grade.</p>;
+const SampleData = () => <p className="text-xs text-faint"><Sample />Ask for the data sheet of your grade.</p>;
 const ProductButton = ({ slug, children }: { slug: string; children: React.ReactNode }) => (
   <Button asChild variant="outline" className={pageButton}><Link href={`/products/${slug}`}>{children}</Link></Button>
 );
@@ -21,9 +22,9 @@ export function BlackImage() {
   );
 }
 
-export function BlackText() {
+export function BlackText({ folio }: PageProps) {
   return (
-    <Sheet folio={11} className="on-ink">
+    <Sheet folio={folio} className="on-ink">
       <div className="bk-pad flex flex-1 flex-col">
         <h2 className="text-5xl tracking-[-0.04em]">{black.headline}</h2>
         <p className="mt-4 max-w-[46ch] text-soft">{black.description}</p>
@@ -37,9 +38,9 @@ export function BlackText() {
   );
 }
 
-export function WhiteHeadline() {
+export function WhiteHeadline({ folio }: PageProps) {
   return (
-    <Sheet folio={12} className="bg-card">
+    <Sheet folio={folio} className="bg-card">
       <SpreadImage src={white.image} alt={white.imageAlt} tone={white.tone} side="left" className="h-[41%] shrink-0 max-[960px]:h-[42svh]" />
       <div className="flex flex-1 flex-col px-12 pt-10 pb-16">
         <h2 className="max-w-[9ch] text-6xl leading-[0.9] tracking-[-0.045em]">{white.headline}</h2>
@@ -49,9 +50,9 @@ export function WhiteHeadline() {
   );
 }
 
-export function WhiteDetail() {
+export function WhiteDetail({ folio }: PageProps) {
   return (
-    <Sheet folio={13} className="bg-card">
+    <Sheet folio={folio} className="bg-card">
       <SpreadImage src={white.image} alt={white.imageAlt} tone={white.tone} side="right" className="h-[41%] shrink-0 max-[960px]:h-[30svh]" />
       <div className="flex flex-1 flex-col px-12 pt-10 pb-16">
         <ul className="grid grid-cols-3 gap-6 max-[960px]:mb-8 max-[960px]:grid-cols-1">
@@ -66,9 +67,9 @@ export function WhiteDetail() {
 
 const [organic, ...others] = pigments;
 
-export function PigmentLead() {
+export function PigmentLead({ folio }: PageProps) {
   return (
-    <Sheet folio={16}>
+    <Sheet folio={folio}>
       <RenderImage src={organic.image} alt={organic.imageAlt} tone={organic.tone} sizes={PAGE_IMAGE_SIZES} className="h-[50%] shrink-0 rounded-none max-[960px]:h-[42svh]" />
       <div className="flex flex-1 flex-col px-12 pt-10 pb-16">
         <h2 className="text-4xl leading-[1.02]">{brochureCopy.pigments.title}</h2>
@@ -78,9 +79,9 @@ export function PigmentLead() {
   );
 }
 
-export function PigmentRange() {
+export function PigmentRange({ folio }: PageProps) {
   return (
-    <Sheet folio={17}>
+    <Sheet folio={folio}>
       <ul className="flex flex-1 flex-col">
         {others.map((p) => (
           <li key={p.slug} className="grid min-h-48 flex-1 grid-cols-[2fr_3fr]">

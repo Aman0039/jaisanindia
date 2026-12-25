@@ -1,14 +1,14 @@
 import { brochureCopy } from "@/content/brochure";
 import { masterbatches, pigments, type Product } from "@/content/products";
-import { Sheet } from "./parts";
+import { Sheet, type PageProps } from "./parts";
 
 /** Every grade on one opening: masterbatch on the left, pigments on the right. */
-export function MasterbatchGrades() {
-  return <Sheet folio={24}><GradeList title={brochureCopy.grades.masterbatch} products={masterbatches} /></Sheet>;
+export function MasterbatchGrades({ folio }: PageProps) {
+  return <Sheet folio={folio}><GradeList title={brochureCopy.grades.masterbatch} products={masterbatches} /></Sheet>;
 }
 
-export function PigmentGrades() {
-  return <Sheet folio={25}><GradeList title={brochureCopy.grades.pigments} products={pigments} note={brochureCopy.grades.note} /></Sheet>;
+export function PigmentGrades({ folio }: PageProps) {
+  return <Sheet folio={folio}><GradeList title={brochureCopy.grades.pigments} products={pigments} note={brochureCopy.grades.note} /></Sheet>;
 }
 
 function GradeList({ title, products, note }: { title: string; products: Product[]; note?: string }) {

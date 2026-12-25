@@ -1,7 +1,7 @@
 import { getProduct } from "@/content/products";
 import { ShadeCard } from "../live/shade-card";
 import { ShadeWall } from "../live/shade-wall";
-import { Sheet } from "./parts";
+import { Sheet, type PageProps } from "./parts";
 
 const colour = getProduct("colour-masterbatch")!;
 
@@ -9,9 +9,9 @@ export function ColourWall() {
   return <Sheet><ShadeWall /></Sheet>;
 }
 
-export function ColourText() {
+export function ColourText({ folio }: PageProps) {
   return (
-    <Sheet folio={9} className="bg-card">
+    <Sheet folio={folio} className="bg-card">
       <div className="bk-pad flex flex-1 flex-col gap-6">
         <div>
           <h2 className="text-5xl tracking-[-0.04em]">{colour.headline}</h2>

@@ -16,7 +16,7 @@ test("every page has its own title, description, canonical and working social pi
     titles.set(title, route); descriptions.set(description, route);
     expect(new URL(pick(/<link rel="canonical" href="([^"]+)/)).pathname, `${route} canonical`).toBe(route);
     const image = new URL(pick(/<meta property="og:image" content="([^"]+)/).replaceAll("&amp;", "&"));
-    if (/^\/(products|industries)\/./.test(route)) expect(image.pathname, `${route} has its own card`).toContain(`${route}/opengraph-image`);
+    if (/^\/(products|industries|companies|brochure)\/./.test(route)) expect(image.pathname, `${route} has its own card`).toContain(`${route}/opengraph-image`);
     expect(description.length, `${route} description fits a search result`).toBeLessThan(165);
     const picture = await request.get(image.pathname + image.search);
     expect(picture.status(), `${route} social picture`).toBe(200);
@@ -35,7 +35,7 @@ test("robots, sitemap, security headers and 404", async ({ request }) => {
   expect(await (await request.get("/robots.txt")).text()).toMatch(process.env.NEXT_PUBLIC_SITE_LIVE === "true" ? /Allow: \// : /Disallow: \/\s/);
   const sitemap = await (await request.get("/sitemap.xml")).text();
   for (const route of routes) expect(sitemap).toContain(`${route === "/" ? "" : route}</loc>`);
-  expect(sitemap).not.toContain("/brochure/print");
+  expect(sitemap).not.toContain("/print");
   const headers = (await request.get("/")).headers();
   for (const name of ["content-security-policy", "x-content-type-options", "referrer-policy", "strict-transport-security"]) expect(headers[name], name).toBeTruthy();
   expect(headers["x-powered-by"]).toBeUndefined();

@@ -1,6 +1,6 @@
 import { RenderImage } from "@/components/site/render-image";
 import { brochureCopy } from "@/content/brochure";
-import { Sheet } from "./parts";
+import { Sheet, type PageProps } from "./parts";
 
 export function OrderImage() {
   return (
@@ -10,10 +10,10 @@ export function OrderImage() {
   );
 }
 
-export function OrderSteps() {
+export function OrderSteps({ folio }: PageProps) {
   const { title, steps, askTitle, ask } = brochureCopy.order;
   return (
-    <Sheet folio={27}>
+    <Sheet folio={folio}>
       <div className="bk-pad flex flex-1 flex-col">
         <h2 className="max-w-[12ch] text-5xl tracking-[-0.04em]">{title}</h2>
         <ol className="mt-auto pt-4">

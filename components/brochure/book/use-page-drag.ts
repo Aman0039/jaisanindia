@@ -13,6 +13,8 @@ export function usePageDrag(turner: PageTurner, enabled: boolean) {
 
   const onPointerDown = (event: PointerEvent<HTMLElement>) => {
     if (!enabled || event.button !== 0) return;
+    // A slider is dragged for its own sake.
+    if ((event.target as HTMLElement).closest('input[type="range"]')) return;
     const book = event.currentTarget;
     const side = zoneOf(event);
     // With a mouse the rest of the page stays free for selecting text.

@@ -1,3 +1,4 @@
+import { getCompany, whatsappHref } from "@/content/companies";
 import { getShade } from "@/content/shades";
 import { productName, topicLabel } from "./options";
 import type { Enquiry } from "./schema";
@@ -32,7 +33,7 @@ export function summarise(e: Enquiry): SummaryRow[] {
         ...contact,
         { label: "Message", value: e.message },
       ];
-  return rows.map((r) => ({ ...r, value: r.value.trim() })).filter((r) => r.value !== "");
+  return [{ label: "Send to", value: getCompany(e.sendTo).name }, ...rows].map((r) => ({ ...r, value: r.value.trim() })).filter((r) => r.value !== "");
 }
 
 /** Cuts by whole characters. Half an emoji would make encodeURIComponent throw. */
@@ -43,13 +44,28 @@ export const headerSafe = (value: string, max = 150) => cut(value.replace(/[\p{C
 
 export function subjectFor(e: Enquiry): string {
   const who = e.company || e.name;
-  return headerSafe(e.kind === "sample" ? `Sample request: ${productName(e.product)}, ${who}` : `Enquiry: ${topicLabel(e.topic)}, ${who}`);
+  const { name } = getCompany(e.sendTo);
+  return headerSafe(e.kind === "sample" ? `Sample request for ${name}: ${productName(e.product)}, ${who}` : `Enquiry for ${name}: ${topicLabel(e.topic)}, ${who}`);
 }
 
 export const summaryText = (e: Enquiry) => summarise(e).map((r) => `${r.label}: ${r.value}`).join("\n");
 
-/** Opens the visitor's own mail program with the details filled in. Long messages are cut, because mail links have a length limit. */
-export function mailtoFor(e: Enquiry, to: string): string {
-  const body = summaryText(e);
-  return `mailto:${to}?subject=${encodeURIComponent(subjectFor(e))}&body=${encodeURIComponent(body.length > 1500 ? `${cut(body, 1500)}...` : cut(body, 1500))}`;
+/** Cuts so that the text stays under a length once it is written into a link. One Devanagari letter takes nine characters there. */
+export function cutForLink(text: string, max: number): string {
+  let size = 0, out = "";
+  for (const char of cut(text, Infinity)) {
+    size += encodeURIComponent(char).length;
+    if (size > max) return `${out.trimEnd()}...`;
+    out += char;
+  }
+  return out;
+}
+
+/** Opens the visitor's own mail program with the details filled in, addressed to the company they chose. Long messages are cut, because mail links have a length limit. */
+export const mailtoFor = (e: Enquiry) => `mailto:${getCompany(e.sendTo).email}?subject=${encodeURIComponent(subjectFor(e))}&body=${encodeURIComponent(cutForLink(summaryText(e), 1800))}`;
+
+/** Opens a WhatsApp chat with the chosen company, with the same details ready to send. */
+export function whatsappFor(e: Enquiry): string {
+  const rows = summarise(e).filter((r) => r.label !== "Send to").map((r) => `${r.label}: ${r.value}`).join("\n");
+  return whatsappHref(getCompany(e.sendTo), cutForLink(`${e.kind === "sample" ? "Sample request" : "Enquiry"} from the website\n\n${rows}`, 3000));
 }

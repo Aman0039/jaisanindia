@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { companies } from "@/content/companies";
 import { industries } from "@/content/industries";
 import { products } from "@/content/products";
 import { abs } from "@/lib/seo";
@@ -22,6 +23,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/colour-studio", 0.8),
     page("/quality", 0.7),
     page("/brochure", 0.6),
+    ...companies.map((c) => page(c.brochure.path, 0.6)),
+    ...companies.filter((c) => c.path.startsWith("/companies/")).map((c) => page(c.path, 0.8)),
     page("/about", 0.6),
     page("/request-sample", 0.8),
     page("/contact", 0.7),

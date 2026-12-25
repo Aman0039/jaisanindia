@@ -6,7 +6,7 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
   title: "Request a masterbatch sample",
-  description: "Tell us the colour, the polymer and the part. Request a masterbatch or pigment sample from Swarajya Industries in three short steps.",
+  description: "Tell us the colour, the polymer and the part. Request a masterbatch or pigment sample from Jaisan India, Swarajya Industries or Parashar Colour Chem Industries.",
   path: "/request-sample",
   keywords: ["masterbatch sample", "colour matching request", "pigment sample India"],
 });

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { SampleNote } from "@/components/site/sample-note";
 import { products } from "@/content/products";
 import { RangeList } from "./range";
 
@@ -14,8 +15,9 @@ export function ProductRange() {
         <Link href="/products" className="link-draw font-medium">See all products</Link>
       </div>
       <RangeList items={masterbatches} />
+      <SampleNote className="shell mt-4 lg:text-right">Sample data</SampleNote>
       <div className="shell mt-16 grid gap-8 md:mt-24 lg:grid-cols-12">
-        <p className="lede lg:col-span-4">Prefer to compound it yourself? We also supply the pigments.</p>
+        <p className="lede lg:col-span-4">Prefer to compound it yourself? We make the pigments too.</p>
         <ul className="grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:col-span-8 xl:grid-cols-4">
           {pigments.map((p) => (
             <li key={p.slug}>

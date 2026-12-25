@@ -3,7 +3,8 @@ import { useSyncExternalStore } from "react";
 import { PinnedProcess } from "./pinned";
 import { StackedProcess } from "./stacked";
 
-const QUERY = "(min-width: 1024px) and (min-height: 620px) and (prefers-reduced-motion: no-preference)";
+/** In rem, so a visitor with larger text gets the stacked version, which has room for it. */
+const QUERY = "(min-width: 64rem) and (min-height: 38.75rem) and (prefers-reduced-motion: no-preference)";
 const subscribe = (change: () => void) => { const q = window.matchMedia(QUERY); q.addEventListener("change", change); return () => q.removeEventListener("change", change); };
 
 /** The server always sends the stacked version, so the text is complete without JavaScript. */

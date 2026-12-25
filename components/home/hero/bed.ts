@@ -80,6 +80,14 @@ export class PelletBed {
     this.mesh.instanceColor!.needsUpdate = true;
   }
 
+  /** Height of the highest pellet on screen, from -1 at the bottom to 1 at the top. */
+  crest(camera: THREE.Camera) {
+    const { count, position } = this.pack, p = new THREE.Vector3();
+    let top = -1;
+    for (let i = 0; i < count; i++) { p.fromArray(position, i * 3).project(camera); if (Math.abs(p.x) < 1) top = Math.max(top, p.y); }
+    return top;
+  }
+
   /** Pours the last pellets of the pack onto the bed. */
   pour(now: number) {
     const { count, bed } = this.pack;

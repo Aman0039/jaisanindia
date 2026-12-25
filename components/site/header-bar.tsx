@@ -21,7 +21,7 @@ export function Bar({ children }: { children: React.ReactNode }) {
     return () => { cancelAnimationFrame(frame); window.removeEventListener("scroll", queue); window.removeEventListener("resize", queue); };
   }, []);
   return (
-    <div className="on-ink relative mx-auto flex h-16 w-[calc(100%-1.5rem)] max-w-[calc(96rem-2*var(--gutter)+2.5rem)] items-center justify-between gap-4 rounded-full border border-line pr-2 pl-5 lg:w-[calc(100%-2*var(--gutter)+2.5rem)]">
+    <div className="on-ink relative mx-auto flex h-16 w-[calc(100%-1.5rem)] max-w-[calc(96rem-2*var(--gutter)+2.5rem)] items-center justify-between gap-2 rounded-full sm:gap-4 border border-line pr-2 pl-4 sm:pl-5 lg:w-[calc(100%-2*var(--gutter)+2.5rem)]">
       {children}
       <span aria-hidden="true" className="pointer-events-none absolute inset-x-8 -bottom-px h-[2px] overflow-hidden rounded-full">
         <span ref={line} style={{ transform: "scaleX(0)" }} className="absolute inset-0 origin-left rounded-full bg-linear-to-r from-accent-text to-[color-mix(in_srgb,var(--accent-text)_55%,white)]" />
