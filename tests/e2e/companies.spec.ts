@@ -113,7 +113,7 @@ for (const c of companies) {
 
 test("addresses of the first brochure and the company folder still lead somewhere", async ({ request, isMobile }) => {
   test.skip(isMobile, "Same answer on every screen");
-  for (const [from, to] of [["/companies", "/#companies"], ["/companies/jaisan-india", jaisan.path], ["/brochure/print", "/brochure"], ["/swarajya-brochure.pdf", swarajya.brochure.pdf]]) {
+  for (const [from, to] of [["/companies", "/#companies"], ["/companies/jaisan-india", jaisan.path], ["/brochure/print", "/brochure"], ...companies.map((c) => [`/brochures/${c.slug}.pdf`, c.brochure.pdf]), ["/swarajya-brochure.pdf", swarajya.brochure.pdf]]) {
     const answer = await request.get(from, { maxRedirects: 0 });
     expect([307, 308], from).toContain(answer.status());
     expect(answer.headers().location, from).toBe(to);

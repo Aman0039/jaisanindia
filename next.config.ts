@@ -34,7 +34,11 @@ const nextConfig: NextConfig = {
       { source: "/companies/jaisan-india", destination: "/about", permanent: false },
       // Addresses of the first, single brochure.
       { source: "/brochure/print", destination: "/brochure", permanent: true },
-      { source: "/swarajya-brochure.pdf", destination: "/brochures/swarajya-industries.pdf", permanent: true },
+      { source: "/swarajya-brochure.pdf", destination: "/brochures/Swarajya-Industries-Brochure.pdf", permanent: true },
+      // The PDFs' first names.
+      { source: "/brochures/jaisan-india.pdf", destination: "/brochures/Jaisan-India-Brochure.pdf", permanent: true },
+      { source: "/brochures/swarajya-industries.pdf", destination: "/brochures/Swarajya-Industries-Brochure.pdf", permanent: true },
+      { source: "/brochures/parashar-colour-chem.pdf", destination: "/brochures/Parashar-Colour-Chem-Brochure.pdf", permanent: true },
     ];
   },
   async headers() {

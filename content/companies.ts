@@ -27,7 +27,8 @@ export type Company = {
   brochure: { path: string; pdf: string; fileName: string };
 };
 
-const brochure = (slug: string, fileName: string) => ({ path: `/brochure/${slug}`, pdf: `/brochures/${slug}.pdf`, fileName: `${fileName}-Brochure.pdf` });
+/** The file itself carries the download name: Vercel sends the file's own name, which wins over the link's. */
+const brochure = (slug: string, name: string) => ({ path: `/brochure/${slug}`, pdf: `/brochures/${name}-Brochure.pdf`, fileName: `${name}-Brochure.pdf` });
 
 export const companies: readonly Company[] = [
   {

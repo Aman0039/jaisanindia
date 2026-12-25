@@ -1,4 +1,4 @@
-// Writes public/brochures/<company>.pdf from /brochure/<company>/print on a running site.
+// Writes public/brochures/<Company>-Brochure.pdf (names as in content/companies.ts) from /brochure/<company>/print on a running site.
 // Usage: node scripts/build-brochure-pdf.mjs [company...]   (default: all three)
 //   BASE_URL  site to print from (default http://localhost:3000)
 //   SITE_URL  origin used for links inside the PDF (default https://jaisan.vercel.app)
@@ -11,7 +11,10 @@ import sharp from "sharp";
 const base = (process.env.BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "public");
 const site = (process.env.SITE_URL ?? "https://jaisan.vercel.app").replace(/\/$/, "");
-const slugs = process.argv.length > 2 ? process.argv.slice(2) : ["jaisan-india", "swarajya-industries", "parashar-colour-chem"];
+const names = { "jaisan-india": "Jaisan-India", "swarajya-industries": "Swarajya-Industries", "parashar-colour-chem": "Parashar-Colour-Chem" };
+const slugs = process.argv.length > 2 ? process.argv.slice(2) : Object.keys(names);
+const unknown = slugs.find((slug) => !names[slug]);
+if (unknown) throw new Error(`There is no company "${unknown}". Choose from: ${Object.keys(names).join(", ")}`);
 await mkdir(path.join(publicDir, "brochures"), { recursive: true });
 
 const browser = await chromium.launch();
@@ -22,7 +25,7 @@ try {
 }
 
 async function print(slug) {
-  const out = path.join(publicDir, "brochures", `${slug}.pdf`), draft = `${out}.tmp`, address = `${base}/brochure/${slug}/print`;
+  const out = path.join(publicDir, "brochures", `${names[slug]}-Brochure.pdf`), draft = `${out}.tmp`, address = `${base}/brochure/${slug}/print`;
   const page = await browser.newPage({ viewport: { width: 1200, height: 900 }, reducedMotion: "reduce" });
   page.setDefaultTimeout(110_000);
 
