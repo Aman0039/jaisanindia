@@ -80,7 +80,8 @@ test("contact shows working details for each company", async ({ page, request })
 test("an enquiry is addressed to the company the visitor picked", async ({ page }) => {
   await page.goto(`/contact?company=${parashar.id}`);
   const form = page.getByRole("form", { name: "Enquiry" });
-  await expect(form.getByRole("radio", { name: /Parashar/ })).toBeChecked();
+  // Set by the page's script, which can start late on a busy computer.
+  await expect(form.getByRole("radio", { name: /Parashar/ })).toBeChecked({ timeout: 20_000 });
   await form.getByRole("radio", { name: /Swarajya/ }).check({ force: true });
   await form.getByLabel("Your name").fill("Test Person");
   await form.getByLabel("Work email").fill("test@example.com");
@@ -99,8 +100,11 @@ for (const c of companies) {
     await page.goto(`${c.brochure.path}#grades`);
     await expect(page.locator("#grades")).toBeInViewport({ ratio: 0.5 });
     await expect(page.locator(".bk-page")).toHaveCount(count);
-    const status = page.getByRole("status").filter({ hasText: `of ${count}` }), before = await status.textContent();
+    const status = page.getByRole("status").filter({ hasText: `of ${count}` });
+    // Until the page's script has started this still says page 1, and the buttons do nothing.
+    await expect(status).not.toHaveText(/Page 1 /, { timeout: 20_000 });
     await page.waitForTimeout(500);
+    const before = await status.textContent();
     await page.getByRole("button", { name: "Next page" }).click();
     await expect(status).not.toHaveText(before!);
     const book = page.locator(".bk-book");
