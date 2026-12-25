@@ -1,9 +1,8 @@
-import { Contact, Mail, MessageCircle, Phone } from "lucide-react";
+import { Mail, MessageCircle, Phone } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { mailHref, telHref, whatsappHref, type Company, type CompanyId } from "@/content/companies";
 import { cn } from "@/lib/utils";
-import { vcardPath } from "@/lib/vcard";
 import { CopyNumber } from "./copy-number";
 import { Accents, groundOf } from "./field";
 
@@ -27,8 +26,7 @@ export function ContactCard({ company: c }: { company: Company }) {
         <div className="mt-5 grid grid-cols-2 gap-2 max-[20rem]:grid-cols-1">
           <Button asChild className={action}><a href={telHref(c)}><Phone />Call<span className="sr-only"> {c.name}</span></a></Button>
           <Button asChild className={action}><a href={whatsappHref(c)} target="_blank" rel="noopener"><MessageCircle />WhatsApp<span className="sr-only"> {c.name}</span></a></Button>
-          <Button asChild variant="outline" className={action}><a href={mailHref(c, "Enquiry from the website")}><Mail />Email<span className="sr-only"> {c.name}</span></a></Button>
-          <Button asChild variant="outline" className={action}><a href={vcardPath(c)}><Contact />Save contact<span className="sr-only"> of {c.name}</span></a></Button>
+          <Button asChild variant="outline" className={cn(action, "col-span-full")}><a href={mailHref(c, "Enquiry from the website")}><Mail />Email<span className="sr-only"> {c.name}</span></a></Button>
         </div>
       </div>
     </article>

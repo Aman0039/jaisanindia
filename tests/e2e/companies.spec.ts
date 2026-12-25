@@ -63,7 +63,7 @@ test("elsewhere the download icon offers all three PDFs", async ({ page }) => {
   }
 });
 
-test("contact shows working details for each company", async ({ page, request }) => {
+test("contact shows working details for each company", async ({ page }) => {
   await page.goto("/contact");
   await expect(page.getByText(director.name).first()).toBeVisible();
   await expect(page.getByRole("main")).toContainText(address.postalCode);
@@ -71,9 +71,7 @@ test("contact shows working details for each company", async ({ page, request })
     const card = page.getByRole("article", { name: c.name });
     await expect(card.getByRole("link", { name: `Call ${c.name}` })).toHaveAttribute("href", `tel:+${c.number}`);
     await expect(card.getByRole("link", { name: `Email ${c.name}` })).toHaveAttribute("href", new RegExp(`^mailto:${c.email}`));
-    const file = await request.get((await card.getByRole("link", { name: `Save contact of ${c.name}` }).getAttribute("href"))!);
-    expect(file.headers()["content-type"]).toContain("text/vcard");
-    expect(await file.text()).toContain(`:+${c.number}\r\n`);
+    await expect(card.getByRole("link", { name: `WhatsApp ${c.name}` })).toHaveAttribute("href", new RegExp(`^https://wa\\.me/${c.number}\\?text=`));
   }
 });
 

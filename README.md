@@ -28,7 +28,7 @@ Copy `.env.example` to `.env.local`, fill it in, then restart. On Vercel, set th
 
 | Variable | Purpose |
 |---|---|
-| `NEXT_PUBLIC_SITE_URL` | Public address without a slash at the end. Default: `https://swarajindustries.vercel.app` |
+| `NEXT_PUBLIC_SITE_URL` | Public address without a slash at the end. Leave it out on Vercel: the project's own domain is used, or else `https://jaisan.vercel.app` |
 | `NEXT_PUBLIC_SITE_LIVE` | `true` allows search engines and removes the "sample data" labels. Any other value keeps the site closed to crawlers |
 | `RESEND_API_KEY` | Key from [Resend](https://resend.com), which delivers the enquiry emails |
 | `ENQUIRY_FROM_EMAIL` | The sender, on a domain verified in Resend |

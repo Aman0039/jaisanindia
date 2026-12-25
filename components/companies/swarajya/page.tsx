@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Mark } from "@/components/brand/mark";
 import { addressLines, director, mailHref, mapHref, telHref, whatsappHref, type Company } from "@/content/companies";
 import { products, type ProductKind } from "@/content/products";
-import { vcardPath } from "@/lib/vcard";
 import Image from "next/image";
 import { StandingBook } from "../book";
 import { CopyNumber } from "../copy-number";
@@ -100,7 +99,6 @@ export function SwarajyaPage({ company: c }: { company: Company }) {
           <div className="mt-8 flex flex-wrap gap-2.5">
             <Button asChild size="lg"><a href={whatsappHref(c)} target="_blank" rel="noopener">WhatsApp</a></Button>
             <Button asChild size="lg" variant="outline"><Link href={`/contact?company=${c.id}`}>Write a message</Link></Button>
-            <Button asChild size="lg" variant="outline"><a href={vcardPath(c)}>Save the contact</a></Button>
           </div>
           <div className="mt-16 grid max-w-4xl gap-x-12 gap-y-8 border-t border-line pt-6 text-lg sm:grid-cols-2">
             <p><a href={mailHref(c)} className="link-draw">{c.email}</a></p>

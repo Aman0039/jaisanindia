@@ -6,7 +6,6 @@ import { SampleNote } from "@/components/site/sample-note";
 import { Button } from "@/components/ui/button";
 import { addressLines, director, mailHref, mapHref, telHref, whatsappHref, type Company } from "@/content/companies";
 import { products } from "@/content/products";
-import { vcardPath } from "@/lib/vcard";
 import { StandingBook } from "../book";
 import { CopyNumber } from "../copy-number";
 import { groundOf } from "../field";
@@ -103,7 +102,6 @@ export function ParasharPage({ company: c }: { company: Company }) {
             <div className="mt-9 flex flex-wrap gap-2.5">
               <Button asChild size="lg"><a href={whatsappHref(c)} target="_blank" rel="noopener">WhatsApp</a></Button>
               <Button asChild size="lg" variant="outline"><Link href={`/contact?company=${c.id}`}>Write a message</Link></Button>
-              <Button asChild size="lg" variant="outline"><a href={vcardPath(c)}>Save the contact</a></Button>
             </div>
           </div>
           <dl className="text-lg lg:col-span-5">

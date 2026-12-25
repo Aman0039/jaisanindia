@@ -1,3 +1,4 @@
+import { resolveSiteUrl } from "@/lib/site-url";
 import { address, leadCompany, telHref } from "./companies";
 
 /**
@@ -15,7 +16,7 @@ export const site = {
   motto: "Colour for a brighter tomorrow",
   description:
     "Jaisan India, Swarajya Industries and Parashar Colour Chem Industries make masterbatch and pigment for plastics in Bhiwandi, Maharashtra.",
-  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://swarajindustries.vercel.app").replace(/\/$/, ""),
+  url: resolveSiteUrl({ configured: process.env.NEXT_PUBLIC_SITE_URL, onVercel: process.env.VERCEL, vercelDomain: process.env.VERCEL_PROJECT_PRODUCTION_URL }),
   contact: { email: leadCompany.email, phone: leadCompany.phone, phoneHref: telHref(leadCompany), address },
 } as const;
 
