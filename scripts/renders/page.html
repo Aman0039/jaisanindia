@@ -1,0 +1,19 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Swarajya renders</title>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+<script type="module">
+  import { scenes } from "./scenes/index.js";
+  import { render } from "./engine/tracer.js";
+  window.run = async (name, { scale, sppScale }) => {
+    const t = performance.now(), studio = await scenes[name]();
+    const { width = 1600, height = 1200, spp = 120, bounces, clamp, ...grade } = studio.grade;
+    const w = Math.round(width * scale), h = Math.round(height * scale), n = Math.max(8, Math.round(spp * sppScale));
+    const built = performance.now();
+    const { pixels, stats } = await render(studio, { width: w, height: h, spp: n, bounces, clamp, onProgress: (text) => console.info(`${name}: ${text}`) });
+    await fetch(`/save/${name}.f32`, { method: "PUT", body: pixels });
+    return { width: w, height: h, grade, info: `${stats.instances} objects, ${stats.triangles} triangles, ${n} spp, setup ${Math.round((built - t) / 100) / 10}s, render ${Math.round((performance.now() - built) / 100) / 10}s` };
+  };
+  window.gradeOf = async (name) => (await scenes[name]()).grade;
+  window.ready = Object.keys(scenes);
+</script>

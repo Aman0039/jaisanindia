@@ -1,0 +1,208 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/*
+  Palette is named after what is in the hopper:
+  paper = titanium white, ink = carbon black, pigment = whatever shade the visitor picked.
+*/
+@property --pigment { syntax: "<color>"; inherits: true; initial-value: #ff6b00; }
+@property --pigment-text { syntax: "<color>"; inherits: true; initial-value: #b34b00; }
+@property --on-pigment { syntax: "<color>"; inherits: true; initial-value: #141210; }
+
+:root {
+  --pigment: #ff6b00;
+  --pigment-text: #b34b00;
+  --pigment-text-dark: #ff6b00;
+  --on-pigment: #141210;
+
+  --paper: #f5f3ee;
+  --paper-deep: #e9e5dc;
+  --ink: #141210;
+  --ink-soft: #4b4640;
+  --ink-faint: #6b645b;
+
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --soft: var(--ink-soft);
+  --faint: var(--ink-faint);
+  --line: rgb(20 18 16 / 0.15);
+  --accent-text: var(--pigment-text);
+
+  --card: #ffffff;
+  --card-foreground: var(--ink);
+  --popover: #ffffff;
+  --popover-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: var(--paper);
+  --primary-hover: var(--pigment);
+  --primary-hover-foreground: var(--on-pigment);
+  --secondary: var(--paper-deep);
+  --secondary-foreground: var(--ink);
+  --muted: var(--paper-deep);
+  --muted-foreground: var(--ink-faint);
+  --accent: var(--paper-deep);
+  --accent-foreground: var(--ink);
+  --destructive: #b3261e;
+  --border: rgb(20 18 16 / 0.15);
+  --input: rgb(20 18 16 / 0.5);
+  --ring: var(--ink);
+  --radius: 0.5rem;
+
+  --gutter: clamp(1.25rem, 4vw, 4rem);
+  --header-h: 5.5rem;
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Any section on carbon black: add .on-ink and every token flips. */
+.on-ink {
+  --background: var(--ink);
+  --foreground: #f5f3ee;
+  --soft: #c9c3b8;
+  --faint: #a39c91;
+  --line: rgb(245 243 238 / 0.2);
+  --accent-text: var(--pigment-text-dark);
+  --card: #1f1c19;
+  --card-foreground: #f5f3ee;
+  --primary: #f5f3ee;
+  --primary-foreground: #141210;
+  --secondary: #2a2622;
+  --secondary-foreground: #f5f3ee;
+  --muted: #2a2622;
+  --muted-foreground: #a39c91;
+  --accent: #2a2622;
+  --accent-foreground: #f5f3ee;
+  --destructive: #ff8a80;
+  --border: rgb(245 243 238 / 0.2);
+  --input: rgb(245 243 238 / 0.5);
+  --ring: #f5f3ee;
+  background-color: var(--ink);
+  color: #f5f3ee;
+}
+
+/* A full field of the chosen pigment. */
+.on-pigment {
+  --background: var(--pigment);
+  --foreground: var(--on-pigment);
+  --soft: var(--on-pigment);
+  --faint: var(--on-pigment);
+  --line: color-mix(in srgb, var(--on-pigment) 30%, transparent);
+  --border: color-mix(in srgb, var(--on-pigment) 30%, transparent);
+  --accent-text: var(--on-pigment);
+  --primary: var(--on-pigment);
+  --primary-foreground: var(--pigment);
+  /* A pigment button would vanish on a pigment field, so it lightens instead. */
+  --primary-hover: color-mix(in srgb, var(--on-pigment) 82%, var(--pigment));
+  --primary-hover-foreground: var(--pigment);
+  --ring: var(--on-pigment);
+  background-color: var(--pigment);
+  color: var(--on-pigment);
+}
+
+@theme inline {
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-newsreader), Georgia, serif;
+  --font-heading: var(--font-newsreader), Georgia, serif;
+  --font-deva: var(--font-tiro), "Nirmala UI", serif;
+
+  --color-paper: var(--paper);
+  --color-paper-deep: var(--paper-deep);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-pigment: var(--pigment);
+  --color-on-pigment: var(--on-pigment);
+  --color-accent-text: var(--accent-text);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+
+  --ease-soft: var(--ease-out-soft);
+}
+
+@layer base {
+  * { @apply border-border; }
+  html {
+    @apply font-sans;
+    scroll-padding-top: calc(var(--header-h) + 1rem);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  ::selection { background: var(--pigment); color: var(--on-pigment); }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+  button:not(:disabled), [role="button"]:not(:disabled) { cursor: pointer; }
+}
+
+@layer components {
+  /* Large fields fade to a new pigment themselves. Animating the variables on <html> would restyle every element on every frame. */
+  .on-pigment { transition: background-color 0.6s ease, color 0.6s ease; }
+
+  /* Mobile menu */
+  .menu-panel { animation: menu-open 0.6s var(--ease-out-soft) both; }
+  .menu-panel[data-state="closed"] { animation: menu-close 0.45s var(--ease-out-soft) both; }
+  .menu-rise { animation: menu-rise 0.6s var(--ease-out-soft) both; }
+  .menu-draw { stroke-dasharray: 1; animation: menu-draw 0.7s var(--ease-out-soft) both; }
+  .menu-lines { position: relative; display: block; width: 1.25rem; height: 0.75rem; }
+  .menu-lines > span { position: absolute; inset-inline: 0; top: calc(50% - 0.75px); height: 1.5px; border-radius: 1px; background: currentColor; }
+  .menu-lines > :first-child { --y: -4px; --turn: -45deg; transform: translateY(-4px); }
+  .menu-lines > :last-child { --y: 4px; --turn: 45deg; transform: translateY(4px); }
+  .menu-lines[data-closing] > span { transform: rotate(var(--turn)); animation: menu-cross 0.4s var(--ease-out-soft) both; }
+
+  .shell { width: 100%; max-width: 96rem; margin-inline: auto; padding-inline: var(--gutter); }
+  .section { padding-block: clamp(5rem, 11vw, 10rem); }
+
+  .display-xl { font-family: var(--font-display); font-weight: 400; font-size: clamp(3.25rem, 10.5vw, 10rem); line-height: 0.9; letter-spacing: -0.045em; }
+  .display-lg { font-family: var(--font-display); font-weight: 400; font-size: clamp(2.75rem, 7vw, 6.5rem); line-height: 0.95; letter-spacing: -0.04em; }
+  .display-md { font-family: var(--font-display); font-weight: 400; font-size: clamp(2.125rem, 4.4vw, 4rem); line-height: 1.02; letter-spacing: -0.03em; }
+  .display-sm { font-family: var(--font-display); font-weight: 400; font-size: clamp(1.5rem, 2.3vw, 2.125rem); line-height: 1.15; letter-spacing: -0.02em; }
+  .lede { font-size: clamp(1.125rem, 1.5vw, 1.375rem); line-height: 1.5; color: var(--soft); }
+  .data { font-variant-numeric: tabular-nums lining-nums; }
+
+  /* Underlined text link that draws from the left on hover. */
+  .link-draw { background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; transition: background-size 0.5s var(--ease-out-soft); padding-bottom: 2px; }
+  .link-draw:hover { background-size: 0 1px; background-position: 100% 100%; }
+}
+
+@keyframes menu-open { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@keyframes menu-close { from { clip-path: inset(0); } to { clip-path: inset(0 0 100% 0); } }
+@keyframes menu-rise { from { opacity: 0; transform: translateY(28px); } }
+@keyframes menu-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes menu-cross { from { transform: translateY(var(--y)); } }
+
+/* The slanted cut of the display face. Kept apart from font-display so it is only downloaded where it is used. */
+@utility font-display-italic { font-family: var(--font-newsreader-italic), Georgia, serif; font-style: italic; }
+
+/* Keeps keyboard focus clear of the shortlist tray. */
+html:has([data-shortlist-tray]) { scroll-padding-bottom: 8.5rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; }
+}

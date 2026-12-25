@@ -1,0 +1,171 @@
+/*
+  One set of page markup, three presentations:
+  reader  - full-height pages, one under the other, that snap as you swipe (default, small screens)
+  book    - two-page opening with 3D page turns (wide screens)
+  static  - spreads in a plain grid (print route, and wide screens without JavaScript; see static-css.ts)
+  Inside a page, --spacing and the --text-* tokens are redefined, so ordinary Tailwind utilities scale with the page.
+*/
+.bk {
+  --bk-top: var(--header-h);
+  --bk-bar: 4rem;
+  --bk-edge: #fbfaf7;
+  position: relative;
+  padding-top: var(--bk-top);
+  background: color-mix(in srgb, var(--paper-deep) 88%, var(--ink) 12%);
+}
+.bk:fullscreen { --bk-top: 0px; }
+.bk-stage { position: relative; }
+.bk-bar { position: sticky; bottom: 0; z-index: 10; height: var(--bk-bar); background: var(--paper); box-shadow: 0 -1px 0 var(--line); }
+
+.bk-page { position: relative; overflow: hidden; background: var(--paper); outline-offset: -4px; }
+/* In a layer, so utilities on the element still win. */
+@layer components {
+  .bk-sheet { position: relative; display: flex; flex-direction: column; min-height: 100%; font-size: var(--text-base); line-height: 1.55; background-color: var(--background); color: var(--foreground); }
+  .bk-page h2 { font-family: var(--font-display); font-weight: 400; line-height: 1.02; letter-spacing: -0.03em; }
+  .bk-page h3 { font-weight: 500; line-height: 1.25; }
+  .bk-pad { padding: calc(var(--spacing) * 12) calc(var(--spacing) * 12) calc(var(--spacing) * 16); }
+}
+.bk-print-only { display: none; }
+.bk-board, .bk-block, .bk-shadow, .bk-zone, .bk-cast, .bk-solid { display: none; }
+
+/* ---------- reader ---------- */
+@media not all and (min-width: 960px) and (min-height: 560px) {
+  html:has(.bk-book) { scroll-snap-type: y proximity; scroll-padding-top: 0; /* keeps keyboard focus above the toolbar */ scroll-padding-bottom: 5rem; }
+}
+/* Pages further on are laid out as they come near, which shows the first one sooner. */
+@media screen and (max-width: 959.98px), screen and (max-height: 559.98px) {
+  .bk-page:not([data-cover="front"], [data-page="1"]) { content-visibility: auto; contain-intrinsic-size: auto calc(100svh - var(--bk-bar)); }
+}
+.bk-page {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - var(--bk-bar));
+  scroll-snap-align: start;
+  --spacing: min(0.76vw, 0.36rem);
+  --text-xs: 0.875rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.625rem;
+  --text-3xl: 2rem;
+  --text-4xl: 2.5rem;
+  --text-5xl: clamp(2.75rem, 11.5vw, 4rem);
+  --text-6xl: clamp(3.5rem, 16vw, 6rem);
+}
+
+/* The first page rests below the floating site bar; the rest use the full height, where the bar steps aside. */
+.bk-page[data-cover="front"] { min-height: calc(100svh - var(--bk-bar) - var(--bk-top)); scroll-margin-top: var(--bk-top); }
+.bk-sheet { flex: 1; }
+
+/* ---------- book ---------- */
+@media (min-width: 960px) and (min-height: 560px) {
+  .bk {
+    /* On short laptop screens the book keeps a readable size and the page scrolls a little instead. */
+    --bk-view: max(100svh, 45rem);
+    --bk-bar: 3.75rem;
+    --bk-h: min(var(--bk-view) - var(--bk-top) - var(--bk-bar) - 2.5rem, (100vw - 7rem) / 2 * 7 / 6);
+    --bk-w: calc(var(--bk-h) * 6 / 7);
+    --bk-over: calc(var(--bk-h) * 0.012);
+    display: flex;
+    flex-direction: column;
+    height: var(--bk-view);
+    overflow: clip;
+  }
+  .bk-bar { position: relative; background: none; box-shadow: none; }
+  .bk-stage { flex: 1; min-height: 0; display: grid; place-items: center; perspective: 2600px; }
+  .bk-book {
+    grid-area: 1 / 1;
+    position: relative;
+    display: block;
+    width: calc(var(--bk-w) * 2);
+    height: var(--bk-h);
+    overflow: visible;
+    transform-style: preserve-3d;
+    transform: var(--bk-transform, none);
+    touch-action: pan-y;
+  }
+  .bk-page {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 50%;
+    height: 100%;
+    min-height: 0;
+    visibility: hidden;
+    scroll-margin-top: 6rem;
+    container-type: inline-size;
+    --spacing: 0.6cqw;
+    --text-xs: 2.2cqw;
+    --text-sm: 2.42cqw;
+    --text-base: 2.65cqw;
+    --text-lg: 3.05cqw;
+    --text-xl: 3.7cqw;
+    --text-2xl: 4.7cqw;
+    --text-3xl: 5.8cqw;
+    --text-4xl: 7.6cqw;
+    --text-5xl: 9.8cqw;
+    --text-6xl: 14cqw;
+  }
+  .bk-page[data-side="left"] { left: 0; width: calc(50% + 0.5px); }
+  .bk-page[data-show="true"] { visibility: visible; }
+  /* Its picture is on the leaf in the air; the page itself stays in place so it can keep keyboard focus. */
+  .bk-page[data-show="held"] { visibility: visible; opacity: 0; }
+  .bk-page[data-near="false"] { display: none; }
+  /* The covers are boards: slightly larger than the pages they protect. */
+  .bk-page[data-cover] { min-height: 0; top: calc(var(--bk-over) * -1); width: calc(50% + var(--bk-over)); height: calc(100% + var(--bk-over) * 2); }
+  .bk-page[data-cover="front"] { border-radius: 0 0.4rem 0.4rem 0; }
+  .bk-page[data-cover="back"] { left: calc(var(--bk-over) * -1); border-radius: 0.4rem 0 0 0.4rem; }
+  .bk-sheet { height: 100%; }
+
+  /* Gutter: the page curls down into the binding. */
+  .bk-page::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+  .bk-page[data-side="right"]::after { background: linear-gradient(90deg, rgb(20 18 16 / 0.24), rgb(20 18 16 / 0.07) 2%, rgb(20 18 16 / 0.025) 5%, transparent 9%); }
+  .bk-page[data-side="left"]::after { background: linear-gradient(270deg, rgb(20 18 16 / 0.24), rgb(20 18 16 / 0.07) 2%, rgb(20 18 16 / 0.025) 5%, transparent 9%); }
+  .bk-page[data-cover="front"]::after { background: linear-gradient(90deg, rgb(20 18 16 / 0.22), transparent 1.2% 4.2%, rgb(20 18 16 / 0.2) 4.8%, rgb(255 255 255 / 0.16) 5.6%, transparent 7%); }
+  .bk-page[data-cover="back"]::after { background: linear-gradient(270deg, rgb(20 18 16 / 0.22), transparent 1.2% 4.2%, rgb(20 18 16 / 0.2) 4.8%, rgb(255 255 255 / 0.16) 5.6%, transparent 7%); }
+
+  .bk-board { display: block; position: absolute; top: calc(var(--bk-over) * -1); bottom: calc(var(--bk-over) * -1); width: calc(50% + var(--bk-over)); background: color-mix(in srgb, var(--pigment) 88%, var(--ink)); }
+  .bk-board[data-side="right"] { left: 50%; border-radius: 0 0.4rem 0.4rem 0; }
+  .bk-board[data-side="left"] { right: 50%; border-radius: 0.4rem 0 0 0.4rem; }
+  .bk-shadow { display: block; position: absolute; top: 4%; bottom: 0; width: 49%; background: rgb(20 18 16 / 0.36); box-shadow: 0 2.2rem 3.5rem 0.2rem rgb(20 18 16 / 0.42), 0 0.4rem 0.9rem rgb(20 18 16 / 0.3); }
+  .bk-shadow[data-side="right"] { left: 50%; }
+  .bk-shadow[data-side="left"] { right: 50%; }
+  .bk-block { display: block; position: absolute; top: 0; bottom: -3px; left: 50%; width: 50%; background: repeating-linear-gradient(90deg, var(--bk-edge) 0 1px, #bdb6a9 1px 2px); }
+  .bk-block[data-side="left"] { left: 0; width: 52%; }
+  .bk-cast { display: block; position: absolute; top: 0; bottom: 0; width: 50%; opacity: 0; pointer-events: none; }
+  .bk-cast[data-side="right"] { left: 50%; transform-origin: left; background: linear-gradient(90deg, rgb(20 18 16 / 0.75), rgb(20 18 16 / 0.35) 70%, transparent); }
+  .bk-cast[data-side="left"] { left: 0; transform-origin: right; background: linear-gradient(270deg, rgb(20 18 16 / 0.75), rgb(20 18 16 / 0.35) 70%, transparent); }
+
+  /* Thickness of the closed book. Hinged on the cover edges, seen only while it is tilted. */
+  .bk-solid { display: block; position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
+  .bk-side { position: absolute; background: repeating-linear-gradient(var(--bk-grain), var(--bk-edge) 0 1.5px, #c4bdb0 1.5px 2.5px); backface-visibility: visible; }
+
+  .bk-zone { display: block; position: absolute; top: 0; bottom: 0; width: 5.8%; cursor: grab; touch-action: pan-y; transform: translateZ(3px); }
+  .bk-zone:active { cursor: grabbing; }
+  .bk-zone[data-side="right"] { right: -2.4%; }
+  .bk-zone[data-side="left"] { left: -2.4%; }
+
+  .bk-leaf, .bk-strip { position: absolute; top: 0; left: 0; height: 100%; transform-style: preserve-3d; transform-origin: 0 50%; }
+  .bk-leaf { left: 50%; pointer-events: none; }
+  .bk-face { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; }
+  .bk-face[data-back] { transform: rotateY(180deg); }
+  .bk-leaf[data-rigid] .bk-face { overflow: visible; }
+  .bk-face > .bk-page { right: auto; max-width: none; border-radius: inherit; }
+  .bk-core { position: absolute; inset: 0 -2px; backface-visibility: hidden; transform: translateZ(-0.3px); }
+  .bk-core[data-back] { transform: rotateY(180deg) translateZ(-0.3px); }
+  .bk-shade { position: absolute; inset: 0; background: var(--ink); opacity: 0; will-change: opacity; }
+  .bk-shade[data-from="left"] { background: linear-gradient(90deg, var(--ink), transparent); }
+  .bk-shade[data-from="right"] { background: linear-gradient(270deg, var(--ink), transparent); }
+  .bk-ghost { pointer-events: none; }
+}
+
+@media (min-width: 960px) and (min-height: 560px) and (max-height: 719px) {
+  .bk-bar { position: sticky; background: color-mix(in srgb, var(--paper-deep) 88%, var(--ink) 12%); }
+}
+
+/* The name fills the cover and runs off its edges. */
+.bk-cover-word { display: flex; flex-direction: column; font-size: 56vw; line-height: 0.98; margin: -0.02em 0 0 0.02em; }
+.bk-cover-word span[aria-hidden] { display: block; white-space: nowrap; }
+@media (min-width: 960px) and (min-height: 560px) { .bk-cover-word { font-size: 52cqw; } }
